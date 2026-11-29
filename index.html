@@ -50,7 +50,6 @@
       <div class="hidden md:flex items-center space-x-5 text-xs font-semibold text-slate-600">
         <a href="#peta-bekasi" class="hover:text-emerald-700 transition-colors">Peta Wilayah</a>
         <a href="#transportasi-publik" class="hover:text-emerald-700 transition-colors">Transportasi</a>
-        <a href="#pasar-bekasi" class="hover:text-emerald-700 transition-colors">Pasar</a>
         <a href="#tempat-ikonik" class="hover:text-emerald-700 transition-colors">Tempat Ikonik</a>
         <a href="#portal-peran" class="hover:text-emerald-700 transition-colors">Portal Peran</a>
       </div>
@@ -87,7 +86,7 @@
       </div>
 
       <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-        Platform kolaboratif pelaporan fasilitas umum sekaligus panduan informasi transportasi publik, pasar tradisional & modern, serta destinasi ikonik di Kota Bekasi.
+        Platform kolaboratif pelaporan fasilitas umum sekaligus panduan informasi peta administratif, jalur transportasi publik, serta tempat ikonik & pusat niaga di Kota Bekasi.
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
@@ -97,11 +96,8 @@
         <a href="#transportasi-publik" class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 hover:text-emerald-700 transition-colors">
           <i class="fa-solid fa-train-subway mr-1 text-emerald-600"></i>Transportasi Publik
         </a>
-        <a href="#pasar-bekasi" class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-amber-400 hover:text-amber-700 transition-colors">
-          <i class="fa-solid fa-basket-shopping mr-1 text-amber-600"></i>Pasar Kota Bekasi
-        </a>
         <a href="#tempat-ikonik" class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-700 transition-colors">
-          <i class="fa-solid fa-landmark mr-1 text-blue-600"></i>Tempat Ikonik
+          <i class="fa-solid fa-landmark mr-1 text-blue-600"></i>Tempat Ikonik & Pasar
         </a>
       </div>
     </section>
@@ -294,6 +290,59 @@
         </div>
       </div>
 
+      <!-- Peta Interaktif Jalur & Pemberhentian Transportasi Umum -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center">
+              <i class="fa-solid fa-route text-emerald-600 mr-2"></i>Peta Interaktif Jalur & Titik Pemberhentian Transportasi Umum
+            </h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Pilih kategori rute untuk melihat lintasan jalur, kode bus/angkutan umum, serta lokasi Stasiun, Halte, dan Terminal di Kota Bekasi.
+            </p>
+          </div>
+          <div id="transit-filter-btns" class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+            <button type="button" onclick="filterTransitMap('all')" id="tf-all"
+              class="px-3 py-1.5 rounded-xl bg-slate-900 text-white transition-all">Semua Jalur</button>
+            <button type="button" onclick="filterTransitMap('krl')" id="tf-krl"
+              class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition-all">KRL (KRL-CKR)</button>
+            <button type="button" onclick="filterTransitMap('lrt')" id="tf-lrt"
+              class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-all">LRT (LRT-BK)</button>
+            <button type="button" onclick="filterTransitMap('bus')" id="tf-bus"
+              class="px-3 py-1.5 rounded-xl bg-cyan-50 text-cyan-700 border border-cyan-200 hover:bg-cyan-100 transition-all">BisKita &amp; TJ (BK-K1 / B11 / B21)</button>
+            <button type="button" onclick="filterTransitMap('angkot')" id="tf-angkot"
+              class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all">Angkot &amp; Terminal (K01–K12)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2">
+            <div id="bekasi-transit-map" class="w-full h-[400px] sm:h-[440px] rounded-2xl border border-slate-200 z-10"></div>
+            <!-- Legenda Kategori Pemberhentian -->
+            <div class="flex flex-wrap items-center gap-4 mt-2.5 text-[11px] text-slate-600">
+              <span class="inline-flex items-center font-semibold"><span class="w-5 h-5 rounded-md bg-red-600 text-white text-[9px] font-extrabold inline-flex items-center justify-center mr-1.5">KRL</span>Stasiun KRL</span>
+              <span class="inline-flex items-center font-semibold"><span class="w-5 h-5 rounded-md bg-indigo-600 text-white text-[9px] font-extrabold inline-flex items-center justify-center mr-1.5">LRT</span>Stasiun LRT</span>
+              <span class="inline-flex items-center font-semibold"><span class="w-5 h-5 rounded-md bg-cyan-500 text-white text-[9px] font-extrabold inline-flex items-center justify-center mr-1.5">H</span>Halte Bus</span>
+              <span class="inline-flex items-center font-semibold"><span class="w-5 h-5 rounded-md bg-emerald-600 text-white text-[9px] font-extrabold inline-flex items-center justify-center mr-1.5">T</span>Terminal / Simpang Angkot</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Daftar Pemberhentian</span>
+                <span id="transit-stop-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 Titik</span>
+              </div>
+              <div id="transit-stops-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-0.5"></div>
+            </div>
+            <div id="transit-route-detail" class="bg-white rounded-xl border border-slate-200 p-3 text-xs space-y-1">
+              <p class="font-bold text-slate-900">Semua Rute Transit Kota Bekasi</p>
+              <p class="text-[11px] text-slate-500">Klik marker pada peta atau pilih titik pemberhentian di atas untuk melihat rute &amp; kode angkutan yang melintas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Perencana Rute Cepat (Google Maps Transit) -->
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
         <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center">
@@ -330,44 +379,45 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 2: PASAR DI KOTA BEKASI (PICTURE, NAME, GOOGLE MAP LOCATION)  -->
-    <!-- ===================================================================== -->
-    <section id="pasar-bekasi" class="mt-16 scroll-mt-20">
-      <div class="mb-6">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full inline-block mb-2">
-          <i class="fa-solid fa-store mr-1"></i>Pusat Niaga & Pasar Rakyat
-        </span>
-        <h2 class="text-2xl font-extrabold text-slate-900">Pasar di Kota Bekasi</h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">
-          Daftar pasar tradisional dan pasar modern di Kota Bekasi lengkap dengan foto, alamat, dan titik lokasi Google Maps.
-        </p>
-      </div>
-      <div id="markets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SECTION 3: TEMPAT IKONIK KOTA BEKASI (PICTURE, NAME, GOOGLE MAP LOC)  -->
+    <!-- SECTION 2: TEMPAT IKONIK & PUSAT NIAGA (PASAR) KOTA BEKASI           -->
     <!-- ===================================================================== -->
     <section id="tempat-ikonik" class="mt-16 scroll-mt-20">
-      <div class="mb-6">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full inline-block mb-2">
-          <i class="fa-solid fa-landmark mr-1"></i>Landmark & Ruang Publik
-        </span>
-        <h2 class="text-2xl font-extrabold text-slate-900">Tempat Ikonik Kota Bekasi</h2>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">
-          Destinasi ikonik, taman kota, stadion, dan ruang terbuka kebanggaan warga Kota Bekasi beserta lokasi Google Maps.
-        </p>
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full inline-block mb-2">
+            <i class="fa-solid fa-landmark mr-1"></i>Landmark, Wisata &amp; Pasar Ikonik
+          </span>
+          <h2 class="text-2xl font-extrabold text-slate-900">Tempat Ikonik Kota Bekasi</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Destinasi ikonik, alun-alun, stadion, ekowisata, hingga pasar tradisional dan modern bersejarah di Kota Bekasi beserta lokasi Google Maps.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+          <button type="button" onclick="filterIconicGroup('all')" id="ig-all"
+            class="px-3.5 py-2 rounded-xl bg-slate-900 text-white transition-all">Semua (12)</button>
+          <button type="button" onclick="filterIconicGroup('landmark')" id="ig-landmark"
+            class="px-3.5 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 transition-all">Landmark &amp; Wisata (6)</button>
+          <button type="button" onclick="filterIconicGroup('pasar')" id="ig-pasar"
+            class="px-3.5 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 hover:bg-amber-50 transition-all">Pasar Kota Bekasi (6)</button>
+        </div>
       </div>
       <div id="iconic-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- CLEAN FOOTER / SETUP SHORTCUT -->
-    <div class="mt-16 text-center text-xs text-slate-400 border-t border-slate-200/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <span>&copy; 2026 Sekitarnya Bekasi - Aplikasi Pemetaan Kolaboratif</span>
-      
-    </div>
-
   </main>
+
+  <!-- FOOTER DENGAN BACKGROUND KOTA BEKASI -->
+  <footer class="mt-16 relative overflow-hidden border-t border-emerald-900/20"
+    style="background-image: linear-gradient(135deg, rgba(6, 78, 59, 0.86), rgba(15, 23, 42, 0.88)), url('https://upload.wikimedia.org/wikipedia/commons/4/43/Summarecon_Icon.jpg'); background-size: cover; background-position: center;">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-center">
+      <p class="text-lg sm:text-xl font-extrabold tracking-tight text-white drop-shadow-sm">
+        Bekasi Keren - Makin Cinta Sama Bekasi
+      </p>
+      <p class="text-xs text-emerald-100/85 mt-1.5">
+        Sekitarnya Bekasi &middot; Portal Kolaboratif Fasilitas Publik &amp; Informasi Wilayah Kota Bekasi
+      </p>
+    </div>
+  </footer>
 
   <!-- MODAL PORTAL LOGIN / SIGN UP PER SUBJEK (MASYARAKAT, PEMDA, ADMIN) -->
   <div id="modal-auth-portal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
@@ -429,9 +479,11 @@
     // =========================================================================
     const TRANSPORTASI_PUBLIK = [
       {
+        kode: 'KRL-CKR',
+        kategoriKey: 'krl',
         nama: 'Stasiun KRL Bekasi & Bekasi Timur',
         operator: 'KAI Commuter – Cikarang Line',
-        rute: 'Cikarang ↔ Bekasi Timur ↔ Bekasi ↔ Jatinegara ↔ Manggarai ↔ Tanah Abang / Kampung Bandan',
+        rute: 'Cikarang ↔ Bekasi Timur ↔ Bekasi ↔ Kranji ↔ Jatinegara ↔ Manggarai ↔ Tanah Abang',
         jadwal: '04.00 – 24.00 WIB · Interval 10–15 menit',
         alamat: 'Jl. Ir. H. Juanda, Marga Mulya / Duren Jaya, Kota Bekasi',
         lat: -6.23616,
@@ -442,9 +494,11 @@
         operatorClass: 'text-red-700'
       },
       {
+        kode: 'LRT-BK',
+        kategoriKey: 'lrt',
         nama: 'LRT Jabodebek – Stasiun Bekasi Barat & Jatimulya',
         operator: 'LRT Jabodebek (Lin Bekasi)',
-        rute: 'Jatimulya ↔ Bekasi Barat (Revo Mall) ↔ Cikunir ↔ Halim ↔ Cawang ↔ Dukuh Atas',
+        rute: 'Jatimulya ↔ Bekasi Barat (Revo Mall) ↔ Cikunir 2 ↔ Cikunir 1 ↔ Halim ↔ Dukuh Atas',
         jadwal: '05.30 – 22.30 WIB · Headway 7–15 menit',
         alamat: 'Jl. Jenderal Ahmad Yani (Revo Town), Bekasi Selatan',
         lat: -6.25285,
@@ -455,22 +509,26 @@
         operatorClass: 'text-indigo-700'
       },
       {
+        kode: 'BK-K1 · B11 · B21',
+        kategoriKey: 'bus',
         nama: 'BisKita Trans Bekasi Patriot & TransJakarta (B11/B21)',
         operator: 'Dishub Kota Bekasi & TransJakarta',
-        rute: 'Summarecon Bekasi – GOR Patriot – Tol Bekasi Barat – Cawang/UKI – Tosari / Vida Bantargebang',
+        rute: 'Summarecon Bekasi – Halte GOR Patriot – Tol Bekasi Barat – Cawang/UKI – Tosari / Vida Bantargebang',
         jadwal: '05.00 – 21.00 WIB · Koridor Terintegrasi Halte Patriot',
         alamat: 'Halte GOR Patriot Candrabhaga, Jl. Ahmad Yani, Bekasi Selatan',
         lat: -6.23352,
         lng: 106.99221,
         gmapsRoute: 'https://www.google.com/maps/dir/?api=1&destination=-6.23352,106.99221&travelmode=transit',
         icon: 'fa-bus',
-        iconBoxClass: 'bg-teal-100 text-teal-700',
-        operatorClass: 'text-teal-700'
+        iconBoxClass: 'bg-cyan-100 text-cyan-700',
+        operatorClass: 'text-cyan-700'
       },
       {
-        nama: 'Terminal Induk Kota Bekasi',
+        kode: 'K01 · K02 · K09 · K12',
+        kategoriKey: 'angkot',
+        nama: 'Terminal Induk & Angkot Kota Bekasi',
         operator: 'Dishub Kota Bekasi (Angkot, TransPatriot, AKAP)',
-        rute: 'Trayek Angkot K01–K12, TransPatriot Koridor 1, Bus Jabodetabek & Antarkota',
+        rute: 'Trayek K01 (Perumnas–Term. Bekasi), K02 (Pondokgede–Term. Bekasi), K09 (Babelan), K12 (Rawalumbu)',
         jadwal: 'Operasional 24 Jam (Bus Kota 05.00 – 21.00 WIB)',
         alamat: 'Jl. Cut Meutia, Margahayu, Kec. Bekasi Timur, Kota Bekasi',
         lat: -6.25096,
@@ -482,117 +540,126 @@
       }
     ];
 
-    const PASAR_BEKASI = [
-      {
-        nama: 'Pasar Baru Bekasi',
-        kategori: 'Pasar Tradisional Utama',
-        alamat: 'Jl. Ir. H. Juanda No. 155, Duren Jaya, Kec. Bekasi Timur',
-        deskripsi: 'Pasar induk tradisional terbesar di pusat Kota Bekasi dengan komoditas pangan segar, sembako, dan pakaian.',
-        foto: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop&q=80',
-        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Baru+Bekasi,-6.2389,107.0086',
-        color: '#d97706'
-      },
-      {
-        nama: 'Pasar Proyek Trade Center',
-        kategori: 'Pasar Niaga & Tekstil',
-        alamat: 'Jl. Ir. H. Juanda No. 97, Margahayu, Kec. Bekasi Timur',
-        deskripsi: 'Pusat perdagangan legendaris Kota Bekasi untuk kebutuhan sandang, elektronik, perhiasan, dan kuliner rakyat.',
-        foto: 'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=800&auto=format&fit=crop&q=80',
-        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Proyek+Bekasi,-6.2415,107.0029',
-        color: '#b45309'
-      },
-      {
-        nama: 'Pasar Modern Sinpasa Summarecon',
-        kategori: 'Pasar Modern Higienis',
-        alamat: 'Jl. Bulevar Selatan, Marga Mulya, Kec. Bekasi Utara',
-        deskripsi: 'Pasar bersih berkonsep modern dengan lapak basah teratur, sentra kuliner pagi, dan akses parkir luas.',
-        foto: 'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&auto=format&fit=crop&q=80',
-        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Modern+Sinpasa+Summarecon+Bekasi',
-        color: '#0d9488'
-      },
-      {
-        nama: 'Pasar Kranji Baru',
-        kategori: 'Pasar Rakyat Bekasi Barat',
-        alamat: 'Jl. Pemuda, Kranji, Kec. Bekasi Barat, Kota Bekasi',
-        deskripsi: 'Pasar strategis dekat Stasiun Kranji yang melayani kebutuhan harian warga wilayah Bekasi Barat dan sekitarnya.',
-        foto: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&auto=format&fit=crop&q=80',
-        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Kranji+Baru+Bekasi',
-        color: '#ca8a04'
-      },
-      {
-        nama: 'Pasar Pondok Gede',
-        kategori: 'Pasar Kecamatan Pondokgede',
-        alamat: 'Jl. Raya Pondok Gede, Jatiwaringin, Kec. Pondokgede',
-        deskripsi: 'Sentra belanja harian wilayah selatan-barat Kota Bekasi yang terintegrasi dengan angkutan kota dan pertokoan.',
-        foto: 'https://images.unsplash.com/photo-1533900298318-6b8da08a523e?w=800&auto=format&fit=crop&q=80',
-        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Pondok+Gede+Bekasi',
-        color: '#ea580c'
-      },
-      {
-        nama: 'Pasar Segar Kota Harapan Indah',
-        kategori: 'Pasar Modern & Kuliner',
-        alamat: 'Jl. Harapan Indah Boulevard, Kec. Medan Satria',
-        deskripsi: 'Kawasan pasar segar modern dan pusat kuliner malam populer bagi warga Bekasi Utara dan Medan Satria.',
-        foto: 'https://images.unsplash.com/photo-1506617420156-8e4536971650?w=800&auto=format&fit=crop&q=80',
-        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Segar+Harapan+Indah+Bekasi',
-        color: '#16a34a'
-      }
-    ];
-
     const TEMPAT_IKONIK = [
       {
+        grup: 'landmark',
         nama: 'Alun-Alun M. Hasibuan & Masjid Agung Al-Barkah',
         kategori: 'Ikon Pusat Kota',
         alamat: 'Jl. Pramuka No. 59, Margajaya, Kec. Bekasi Selatan',
         deskripsi: 'Alun-alun kebanggaan Kota Bekasi yang bersebelahan langsung dengan Masjid Agung bersejarah Al-Barkah.',
-        foto: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?w=800&auto=format&fit=crop&q=80',
+        foto: 'https://cdn-strapi.prod.99iddev.net/assets/small_alun_alun_bekasi_aea1da9a34.jpg',
         gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Alun+Alun+M+Hasibuan+Kota+Bekasi',
         color: '#0284c7'
       },
       {
+        grup: 'landmark',
         nama: 'Stadion Patriot Candrabhaga & Hutan Kota',
         kategori: 'Arena Olahraga & RTH',
         alamat: 'Jl. Jenderal Ahmad Yani No. 2, Kayuringin Jaya, Bekasi Selatan',
         deskripsi: 'Stadion megah berstandar internasional sekaligus kawasan Hutan Kota Bekasi untuk olahraga dan rekreasi warga.',
-        foto: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800&auto=format&fit=crop&q=80',
+        foto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Patriot_Stadium_Bekasi.jpg?width=800',
         gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Stadion+Patriot+Candrabhaga+Bekasi',
         color: '#16a34a'
       },
       {
+        grup: 'landmark',
         nama: 'Flyover & Bundaran Summarecon Bekasi',
         kategori: 'Landmark Arsitektur Modern',
         alamat: 'Jl. Boulevard Ahmad Yani, Marga Mulya, Bekasi Utara',
         deskripsi: 'Jembatan layang KH. Noer Ali dan landmark Piramida Terbalik yang menjadi simbol modernisasi Kota Bekasi.',
-        foto: 'https://imgs.search.brave.com/NUJ0_Oi5RbC8vVZ1ujgI7qVUAFc5isVFt7JkE41uIOo/rs:fit:1920:0:0:0/g:ce/aHR0cHM6Ly9jbXMu/bWFsa2VsYXBhZ2Fk/aW5nLmNvbS9pbWFn/ZXMvY29tcGFueS9z/bWItaW1hZ2UtMS5q/cGcw=800&auto=format&fit=crop&q=80',
+        foto: 'https://upload.wikimedia.org/wikipedia/commons/4/43/Summarecon_Icon.jpg',
         gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Summarecon+Mall+Bekasi',
         color: '#4f46e5'
       },
       {
+        grup: 'landmark',
         nama: 'Situ Rawa Gede Bojong Menteng',
         kategori: 'Ekowisata Air Warga',
         alamat: 'Jl. Raya Bojong Menteng, Kec. Rawalumbu, Kota Bekasi',
         deskripsi: 'Danau wisata revitalisasi warga di Rawalumbu dengan taman tepi air, perahu wisata, dan spot kuliner lokal.',
-        foto: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80',
+        foto: 'https://kotabekasikeren.com/wp-content/uploads/2023/05/1682461490-1245x720-1.webp',
         gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Situ+Rawa+Gede+Bekasi',
         color: '#0d9488'
       },
       {
+        grup: 'landmark',
         nama: 'Curug Parigi Bekasi',
         kategori: 'Wisata Alam Sungai Cileungsi',
         alamat: 'Jl. Pangkalan 5, Cikiwul, Kec. Bantargebang, Kota Bekasi',
         deskripsi: 'Air terjun alami unik dengan bentangan batuan selebar sungai yang kerap dijuluki Niagara Mini Kota Bekasi.',
-        foto: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=800&auto=format&fit=crop&q=80',
+        foto: 'https://commons.wikimedia.org/wiki/Special:FilePath/Curug_Parigi.jpg?width=800',
         gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Curug+Parigi+Bekasi',
         color: '#0891b2'
       },
       {
+        grup: 'landmark',
         nama: 'Kawasan Kalimalang & Grand Metropolitan',
         kategori: 'Koridor Komersial & Waterfront',
         alamat: 'Jl. KH. Noer Ali, Pekayon Jaya, Kec. Bekasi Selatan',
         deskripsi: 'Koridor utama penghubung Jakarta–Bekasi dengan pusat belanja modern, jalur sepeda, dan penataan tepi Kalimalang.',
-        foto: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&auto=format&fit=crop&q=80',
+        foto: 'https://kfmap.asia/storage/thumbs/storage/photos/ID.BKS.RT.MGM/ID.BKS.RT.MGM_1.jpg',
         gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Grand+Metropolitan+Bekasi',
         color: '#7c3aed'
+      },
+      {
+        grup: 'pasar',
+        nama: 'Pasar Baru Bekasi',
+        kategori: 'Pasar Tradisional Utama',
+        alamat: 'Jl. Ir. H. Juanda No. 155, Duren Jaya, Kec. Bekasi Timur',
+        deskripsi: 'Pasar induk tradisional terbesar di pusat Kota Bekasi dengan komoditas pangan segar, sembako, dan pakaian.',
+        foto: 'https://infobekasi.co.id/wp-content/uploads/2026/11/Screenshot_20261111_000927_Facebook1-1024x807.jpg',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Baru+Bekasi,-6.2389,107.0086',
+        color: '#d97706'
+      },
+      {
+        grup: 'pasar',
+        nama: 'Pasar Proyek Trade Center',
+        kategori: 'Pasar Niaga & Tekstil',
+        alamat: 'Jl. Ir. H. Juanda No. 97, Margahayu, Kec. Bekasi Timur',
+        deskripsi: 'Pusat perdagangan legendaris Kota Bekasi untuk kebutuhan sandang, elektronik, perhiasan, dan kuliner rakyat.',
+        foto: 'https://infobekasi.co.id/wp-content/uploads/2016/08/Pasar-Proyek-1024x768.jpg',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Proyek+Bekasi,-6.2415,107.0029',
+        color: '#b45309'
+      },
+      {
+        grup: 'pasar',
+        nama: 'Pasar Modern Sinpasa Summarecon',
+        kategori: 'Pasar Modern Higienis',
+        alamat: 'Jl. Bulevar Selatan, Marga Mulya, Kec. Bekasi Utara',
+        deskripsi: 'Pasar bersih berkonsep modern dengan lapak basah teratur, sentra kuliner pagi, dan akses parkir luas.',
+        foto: 'https://images.malkelapagading.com/album/3301//sinpasa-kuebasah-ap2016-2.jpg',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Modern+Sinpasa+Summarecon+Bekasi',
+        color: '#0d9488'
+      },
+      {
+        grup: 'pasar',
+        nama: 'Pasar Kranji Baru',
+        kategori: 'Pasar Rakyat Bekasi Barat',
+        alamat: 'Jl. Pemuda, Kranji, Kec. Bekasi Barat, Kota Bekasi',
+        deskripsi: 'Pasar strategis dekat Stasiun Kranji yang melayani kebutuhan harian warga wilayah Bekasi Barat dan sekitarnya.',
+        foto: 'https://wawainews.id/wp-content/uploads/2024/02/kondisi-lokasi-Pasar-Kranji-Bekasi.jpg',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Kranji+Baru+Bekasi',
+        color: '#ca8a04'
+      },
+      {
+        grup: 'pasar',
+        nama: 'Pasar Pondok Gede',
+        kategori: 'Pasar Kecamatan Pondokgede',
+        alamat: 'Jl. Raya Pondok Gede, Jatiwaringin, Kec. Pondokgede',
+        deskripsi: 'Sentra belanja harian wilayah selatan-barat Kota Bekasi yang terintegrasi dengan angkutan kota dan pertokoan.',
+        foto: 'https://www.rumah123.com/seo-cms/assets/small_Pedagang_di_Pasar_Pondok_Gede_508ef202b7/small_Pedagang_di_Pasar_Pondok_Gede_508ef202b7.jpg',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Pondok+Gede+Bekasi',
+        color: '#ea580c'
+      },
+      {
+        grup: 'pasar',
+        nama: 'Pasar Segar Kota Harapan Indah',
+        kategori: 'Pasar Modern & Kuliner',
+        alamat: 'Jl. Harapan Indah Boulevard, Kec. Medan Satria',
+        deskripsi: 'Kawasan pasar segar modern dan pusat kuliner malam populer bagi warga Bekasi Utara dan Medan Satria.',
+        foto: 'https://upload.wikimedia.org/wikipedia/commons/b/b2/Pemberhentian_Eks_Halte_Pasar_Modern_Harapan_Indah.jpg',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Segar+Harapan+Indah+Bekasi',
+        color: '#16a34a'
       }
     ];
 
@@ -607,6 +674,7 @@
                   <i class="fa-solid ${t.icon}"></i>
                 </div>
                 <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 inline-block mb-1">Kode: ${esc(t.kode)}</span>
                   <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${esc(t.nama)}</h3>
                   <p class="text-[11px] font-semibold ${t.operatorClass}">${esc(t.operator)}</p>
                 </div>
@@ -618,9 +686,13 @@
               <p><i class="fa-solid fa-location-dot mr-1.5 text-emerald-600"></i><strong>Lokasi:</strong> ${esc(t.alamat)}</p>
             </div>
           </div>
-          <div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="filterTransitMap('${esc(t.kategoriKey)}'); document.getElementById('bekasi-transit-map').scrollIntoView({behavior:'smooth', block:'center'});"
+              class="inline-flex items-center justify-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition-all">
+              <i class="fa-solid fa-route"></i><span>Lihat Jalur di Peta</span>
+            </button>
             <a href="${esc(t.gmapsRoute)}" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center justify-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition-all w-full">
+              class="inline-flex items-center justify-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition-all">
               <i class="fa-solid fa-map-location-dot"></i><span>Rute Google Maps</span>
             </a>
           </div>
@@ -628,10 +700,29 @@
       `).join('');
     }
 
-    function renderPlaceGrid(containerId, items, badgeClass) {
-      const grid = document.getElementById(containerId);
+    function filterIconicGroup(group) {
+      ['all', 'landmark', 'pasar'].forEach((g) => {
+        const btn = document.getElementById('ig-' + g);
+        if (!btn) return;
+        btn.className = g === group
+          ? 'px-3.5 py-2 rounded-xl bg-slate-900 text-white transition-all'
+          : 'px-3.5 py-2 rounded-xl bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-all';
+      });
+      renderIconicPlaces(group);
+    }
+
+    function renderIconicPlaces(groupFilter = 'all') {
+      const grid = document.getElementById('iconic-grid');
+      if (!grid) return;
+      const items = groupFilter === 'all'
+        ? TEMPAT_IKONIK
+        : TEMPAT_IKONIK.filter((item) => item.grup === groupFilter);
+
       grid.innerHTML = items.map((item) => {
         const fb = fallbackPlaceImg(item.nama, item.color || '#0f766e');
+        const badgeClass = item.grup === 'pasar'
+          ? 'bg-amber-50/95 text-amber-800 border-amber-200'
+          : 'bg-blue-50/95 text-blue-800 border-blue-200';
         return `
         <article class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between group">
           <div>
@@ -1225,11 +1316,255 @@
       renderKecamatanList(searchEl ? searchEl.value : '');
     }
 
+    // =========================================================================
+    // PETA INTERAKTIF JALUR TRANSPORTASI UMUM KOTA BEKASI (RUTE, KODE, HALTE)
+    // =========================================================================
+    const TRANSIT_ROUTES = [
+      {
+        id: 'krl-ckr',
+        kategoriKey: 'krl',
+        kode: 'KRL-CKR',
+        nama: 'KAI Commuter Lin Cikarang',
+        color: '#dc2626',
+        dash: null,
+        koridor: 'Stasiun Kranji ↔ Stasiun Bekasi ↔ Stasiun Bekasi Timur ↔ Cikarang',
+        coords: [[-6.2244, 106.9794], [-6.23616, 106.99940], [-6.2464, 107.0185], [-6.2545, 107.0365]]
+      },
+      {
+        id: 'lrt-bk',
+        kategoriKey: 'lrt',
+        kode: 'LRT-BK',
+        nama: 'LRT Jabodebek Lin Bekasi',
+        color: '#4f46e5',
+        dash: null,
+        koridor: 'Cikunir 1 ↔ Cikunir 2 ↔ Bekasi Barat (Revo) ↔ Jatimulya',
+        coords: [[-6.2564, 106.9532], [-6.2557, 106.9687], [-6.25285, 106.99065], [-6.2611, 107.0191]]
+      },
+      {
+        id: 'bk-k1',
+        kategoriKey: 'bus',
+        kode: 'BK-K1 · TJ B11/B21',
+        nama: 'BisKita Trans Bekasi Patriot & TransJakarta',
+        color: '#06b6d4',
+        dash: null,
+        koridor: 'Summarecon Bekasi ↔ Halte GOR Patriot ↔ Halte Tol Bekasi Barat ↔ Terminal Bekasi / Vida Bantargebang',
+        coords: [[-6.2256, 106.9991], [-6.2382, 106.9922], [-6.2485, 106.9911], [-6.25096, 107.01175]]
+      },
+      {
+        id: 'tj-b21',
+        kategoriKey: 'bus',
+        kode: 'TJ B21',
+        nama: 'TransJakarta B21 (Bekasi Timur – Bantar Gebang)',
+        color: '#0891b2',
+        dash: '6, 5',
+        koridor: 'Halte Tol Bekasi Barat ↔ Rawalumbu ↔ Vida Bantar Gebang',
+        coords: [[-6.2485, 106.9911], [-6.2820, 106.9950], [-6.3204, 106.9896]]
+      },
+      {
+        id: 'angkot-k01',
+        kategoriKey: 'angkot',
+        kode: 'K01 · K02 · K09 · K12',
+        nama: 'Trayek Angkot Utama Kota Bekasi',
+        color: '#059669',
+        dash: '8, 5',
+        koridor: 'Simpang Kranji ↔ Stasiun Bekasi ↔ Pasar Proyek ↔ Terminal Induk Kota Bekasi ↔ Bekasi Timur',
+        coords: [[-6.2302, 106.9683], [-6.23616, 106.99940], [-6.2415, 107.0029], [-6.25096, 107.01175], [-6.2618, 107.0188]]
+      },
+      {
+        id: 'angkot-k02',
+        kategoriKey: 'angkot',
+        kode: 'K02 · K06',
+        nama: 'Trayek Angkot Selatan (Terminal – Pondokgede)',
+        color: '#10b981',
+        dash: '8, 5',
+        koridor: 'Terminal Induk Bekasi ↔ Pekayon/Kalimalang ↔ Sub-Terminal Pondokgede',
+        coords: [[-6.25096, 107.01175], [-6.2495, 106.9880], [-6.2710, 106.9480], [-6.2837, 106.9154]]
+      }
+    ];
+
+    const TRANSIT_STOPS = [
+      { id: 'krl-kranji', nama: 'Stasiun KRL Kranji', jenis: 'Stasiun KRL', kategoriKey: 'krl', kodeBadge: 'KRL', color: '#dc2626', ruteKode: 'KRL-CKR, K01', lat: -6.2244, lng: 106.9794, alamat: 'Jl. Pemuda, Kranji, Bekasi Barat' },
+      { id: 'krl-bekasi', nama: 'Stasiun KRL Bekasi', jenis: 'Stasiun KRL', kategoriKey: 'krl', kodeBadge: 'KRL', color: '#dc2626', ruteKode: 'KRL-CKR, K01, K02', lat: -6.23616, lng: 106.99940, alamat: 'Jl. Ir. H. Juanda, Marga Mulya, Bekasi Utara' },
+      { id: 'krl-bektim', nama: 'Stasiun KRL Bekasi Timur', jenis: 'Stasiun KRL', kategoriKey: 'krl', kodeBadge: 'KRL', color: '#dc2626', ruteKode: 'KRL-CKR, K01', lat: -6.2464, lng: 107.0185, alamat: 'Jl. Ir. H. Juanda, Duren Jaya, Bekasi Timur' },
+      { id: 'lrt-cikunir1', nama: 'Stasiun LRT Cikunir 1', jenis: 'Stasiun LRT', kategoriKey: 'lrt', kodeBadge: 'LRT', color: '#4f46e5', ruteKode: 'LRT-BK', lat: -6.2564, lng: 106.9532, alamat: 'Jatibening Baru, Kec. Pondokgede' },
+      { id: 'lrt-cikunir2', nama: 'Stasiun LRT Cikunir 2', jenis: 'Stasiun LRT', kategoriKey: 'lrt', kodeBadge: 'LRT', color: '#4f46e5', ruteKode: 'LRT-BK', lat: -6.2557, lng: 106.9687, alamat: 'Jakasampurna, Kec. Bekasi Barat' },
+      { id: 'lrt-bksbarat', nama: 'Stasiun LRT Bekasi Barat', jenis: 'Stasiun LRT', kategoriKey: 'lrt', kodeBadge: 'LRT', color: '#4f46e5', ruteKode: 'LRT-BK, BK-K1', lat: -6.25285, lng: 106.99065, alamat: 'Jl. Ahmad Yani (Revo Mall), Bekasi Selatan' },
+      { id: 'lrt-jatimulya', nama: 'Stasiun LRT Jatimulya', jenis: 'Stasiun LRT', kategoriKey: 'lrt', kodeBadge: 'LRT', color: '#4f46e5', ruteKode: 'LRT-BK', lat: -6.2611, lng: 107.0191, alamat: 'Jatimulya / Exit Tol Bekasi Timur' },
+      { id: 'halte-smb', nama: 'Halte Summarecon Bekasi', jenis: 'Halte Bus', kategoriKey: 'bus', kodeBadge: 'H', color: '#06b6d4', ruteKode: 'BK-K1, TJ B11', lat: -6.2256, lng: 106.9991, alamat: 'Jl. Boulevard Ahmad Yani, Marga Mulya' },
+      { id: 'halte-gor', nama: 'Halte GOR Patriot Candrabhaga', jenis: 'Halte Bus', kategoriKey: 'bus', kodeBadge: 'H', color: '#06b6d4', ruteKode: 'BK-K1, TJ B11, B21', lat: -6.2382, lng: 106.9922, alamat: 'Jl. Ahmad Yani, Kayuringin Jaya' },
+      { id: 'halte-tolbarat', nama: 'Halte Tol Bekasi Barat (Mega Bekasi)', jenis: 'Halte Bus', kategoriKey: 'bus', kodeBadge: 'H', color: '#06b6d4', ruteKode: 'BK-K1, TJ B11, B21', lat: -6.2485, lng: 106.9911, alamat: 'Simpang Tol Bekasi Barat, Pekayon Jaya' },
+      { id: 'halte-vida', nama: 'Halte Vida Bantar Gebang', jenis: 'Halte Bus', kategoriKey: 'bus', kodeBadge: 'H', color: '#06b6d4', ruteKode: 'TJ B21', lat: -6.3204, lng: 106.9896, alamat: 'Jl. Raya Narogong, Bantargebang' },
+      { id: 'term-induk', nama: 'Terminal Induk Kota Bekasi', jenis: 'Terminal', kategoriKey: 'angkot', kodeBadge: 'T', color: '#059669', ruteKode: 'K01, K02, K09, K12, BK-K1, AKAP', lat: -6.25096, lng: 107.01175, alamat: 'Jl. Cut Meutia, Margahayu, Bekasi Timur' },
+      { id: 'term-kranji', nama: 'Simpang / Pangkalan Angkot Kranji', jenis: 'Terminal', kategoriKey: 'angkot', kodeBadge: 'T', color: '#059669', ruteKode: 'K01, K02', lat: -6.2302, lng: 106.9683, alamat: 'Jl. Jenderal Sudirman, Kranji, Bekasi Barat' },
+      { id: 'term-pondokgede', nama: 'Sub-Terminal Pondokgede', jenis: 'Terminal', kategoriKey: 'angkot', kodeBadge: 'T', color: '#059669', ruteKode: 'K02, K06', lat: -6.2837, lng: 106.9154, alamat: 'Jl. Raya Pondok Gede, Jatiwaringin' },
+      { id: 'term-bektim', nama: 'Simpang Tol Bekasi Timur', jenis: 'Terminal', kategoriKey: 'angkot', kodeBadge: 'T', color: '#059669', ruteKode: 'K01, K11, Transjabodetabek', lat: -6.2618, lng: 107.0188, alamat: 'Jl. HM. Joyo Martono, Bekasi Timur' }
+    ];
+
+    let transitMap = null;
+    let transitRoutesGroup = null;
+    let transitStopsGroup = null;
+    const transitMarkerById = new Map();
+    let activeTransitFilter = 'all';
+
+    function initBekasiTransitMap() {
+      const el = document.getElementById('bekasi-transit-map');
+      if (!el) return;
+      if (typeof L === 'undefined') {
+        el.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-500 p-6 text-center">Peta jalur transportasi memerlukan koneksi CDN Leaflet.</div>';
+        renderTransitStopsList('all');
+        return;
+      }
+
+      transitMap = L.map('bekasi-transit-map', { scrollWheelZoom: false }).setView([-6.248, 106.992], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors | Jaringan Transit Kota Bekasi'
+      }).addTo(transitMap);
+
+      transitRoutesGroup = L.layerGroup().addTo(transitMap);
+      transitStopsGroup = L.layerGroup().addTo(transitMap);
+      filterTransitMap('all');
+    }
+
+    function filterTransitMap(category) {
+      activeTransitFilter = category || 'all';
+      ['all', 'krl', 'lrt', 'bus', 'angkot'].forEach((key) => {
+        const btn = document.getElementById('tf-' + key);
+        if (!btn) return;
+        const activeStyle = {
+          all: 'px-3 py-1.5 rounded-xl bg-slate-900 text-white transition-all',
+          krl: 'px-3 py-1.5 rounded-xl bg-red-600 text-white transition-all',
+          lrt: 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white transition-all',
+          bus: 'px-3 py-1.5 rounded-xl bg-cyan-600 text-white transition-all',
+          angkot: 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white transition-all'
+        };
+        const idleStyle = {
+          all: 'px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all',
+          krl: 'px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition-all',
+          lrt: 'px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-all',
+          bus: 'px-3 py-1.5 rounded-xl bg-cyan-50 text-cyan-700 border border-cyan-200 hover:bg-cyan-100 transition-all',
+          angkot: 'px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all'
+        };
+        btn.className = key === activeTransitFilter ? activeStyle[key] : idleStyle[key];
+      });
+
+      const routes = activeTransitFilter === 'all'
+        ? TRANSIT_ROUTES
+        : TRANSIT_ROUTES.filter((r) => r.kategoriKey === activeTransitFilter);
+      const stops = activeTransitFilter === 'all'
+        ? TRANSIT_STOPS
+        : TRANSIT_STOPS.filter((s) => s.kategoriKey === activeTransitFilter);
+
+      if (transitMap && transitRoutesGroup && transitStopsGroup) {
+        transitRoutesGroup.clearLayers();
+        transitStopsGroup.clearLayers();
+        transitMarkerById.clear();
+
+        const boundsPts = [];
+        routes.forEach((r) => {
+          r.coords.forEach((pt) => boundsPts.push(pt));
+          const poly = L.polyline(r.coords, {
+            color: r.color,
+            weight: 4.5,
+            opacity: 0.85,
+            dashArray: r.dash || undefined
+          }).addTo(transitRoutesGroup);
+          poly.bindPopup(
+            `<div style="font-size:12px;min-width:170px">
+              <div style="font-size:10px;font-weight:800;color:${r.color};text-transform:uppercase">Kode: ${esc(r.kode)}</div>
+              <div style="font-weight:700;color:#0f172a;margin:2px 0">${esc(r.nama)}</div>
+              <div style="color:#475569;font-size:11px">${esc(r.koridor)}</div>
+            </div>`
+          );
+        });
+
+        stops.forEach((s) => {
+          boundsPts.push([s.lat, s.lng]);
+          const icon = L.divIcon({
+            className: '',
+            html: `<div style="min-width:22px;height:22px;padding:0 4px;border-radius:6px;background:${s.color};color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,0.35)">${esc(s.kodeBadge)}</div>`,
+            iconSize: [24, 22],
+            iconAnchor: [12, 11]
+          });
+          const marker = L.marker([s.lat, s.lng], { icon }).addTo(transitStopsGroup);
+          const gmapsStop = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
+          marker.bindPopup(
+            `<div style="font-size:12px;min-width:185px">
+              <div style="font-size:10px;font-weight:800;color:${s.color};text-transform:uppercase">${esc(s.jenis)}</div>
+              <div style="font-weight:700;color:#0f172a;margin:2px 0">${esc(s.nama)}</div>
+              <div style="font-size:11px;color:#334155;margin-bottom:3px"><strong>Kode Jalur:</strong> ${esc(s.ruteKode)}</div>
+              <div style="font-size:11px;color:#64748b;margin-bottom:6px">${esc(s.alamat)}</div>
+              <a href="${esc(gmapsStop)}" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:700;font-size:11px;text-decoration:underline">Buka di Google Maps</a>
+            </div>`
+          );
+          transitMarkerById.set(s.id, marker);
+        });
+
+        if (boundsPts.length >= 2) {
+          transitMap.fitBounds(boundsPts, { padding: [26, 26], maxZoom: 14 });
+        }
+      }
+
+      renderTransitStopsList(activeTransitFilter);
+      const detailEl = document.getElementById('transit-route-detail');
+      if (detailEl) {
+        if (routes.length === 1) {
+          const r = routes[0];
+          detailEl.innerHTML = `
+            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md text-white inline-block" style="background:${r.color}">${esc(r.kode)}</span>
+            <p class="font-bold text-slate-900 mt-1">${esc(r.nama)}</p>
+            <p class="text-[11px] text-slate-600 leading-snug">${esc(r.koridor)}</p>`;
+        } else {
+          detailEl.innerHTML = `
+            <p class="font-bold text-slate-900">Menampilkan ${routes.length} Jalur · ${stops.length} Pemberhentian</p>
+            <p class="text-[11px] text-slate-500">Klik salah satu pemberhentian atau garis rute pada peta untuk melihat detail kode bus/angkot.</p>`;
+        }
+      }
+    }
+
+    function renderTransitStopsList(category) {
+      const listEl = document.getElementById('transit-stops-list');
+      const countEl = document.getElementById('transit-stop-count');
+      if (!listEl) return;
+      const stops = category === 'all'
+        ? TRANSIT_STOPS
+        : TRANSIT_STOPS.filter((s) => s.kategoriKey === category);
+      if (countEl) countEl.textContent = stops.length + ' Titik';
+
+      listEl.innerHTML = stops.map((s) => `
+        <button type="button" onclick="focusTransitStop('${esc(s.id)}')"
+          class="w-full text-left bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl p-2.5 transition-all flex items-start gap-2.5">
+          <span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold text-white flex-shrink-0 mt-0.5" style="background:${s.color}">${esc(s.kodeBadge)}</span>
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-slate-900 text-xs truncate">${esc(s.nama)}</div>
+            <div class="text-[10px] text-slate-500 truncate">${esc(s.jenis)} · <strong class="text-slate-700">${esc(s.ruteKode)}</strong></div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function focusTransitStop(stopId) {
+      const stop = TRANSIT_STOPS.find((s) => s.id === stopId);
+      if (!stop) return;
+      const detailEl = document.getElementById('transit-route-detail');
+      if (detailEl) {
+        detailEl.innerHTML = `
+          <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md text-white inline-block" style="background:${stop.color}">${esc(stop.jenis)}</span>
+          <p class="font-bold text-slate-900 mt-1">${esc(stop.nama)}</p>
+          <p class="text-[11px] text-slate-700"><strong>Kode Rute:</strong> ${esc(stop.ruteKode)}</p>
+          <p class="text-[11px] text-slate-500">${esc(stop.alamat)}</p>`;
+      }
+      if (transitMap) {
+        transitMap.setView([stop.lat, stop.lng], 15);
+        const m = transitMarkerById.get(stop.id);
+        if (m) m.openPopup();
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initBekasiAdminMap();
+      initBekasiTransitMap();
       renderTransportasi();
-      renderPlaceGrid('markets-grid', PASAR_BEKASI, 'bg-amber-50/90 text-amber-800 border-amber-200');
-      renderPlaceGrid('iconic-grid', TEMPAT_IKONIK, 'bg-blue-50/90 text-blue-800 border-blue-200');
+      renderIconicPlaces('all');
     });
   </script>
 </body>
