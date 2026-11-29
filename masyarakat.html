@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="../supabase-config.js"></script>
+  <script src="../security.js"></script>
   <script src="../auth.js"></script>
   <script src="../db.js"></script>
   <script>
@@ -29,18 +30,15 @@
 
 <!-- ===== AUTH SCREEN ===== -->
 <div id="screen-auth" class="min-h-screen flex flex-col">
-  <!-- Clean whitespace top (no navbar) -->
   <div class="pt-8 sm:pt-12"></div>
 
   <main class="flex-1 flex items-start justify-center px-4 pb-12">
     <div class="w-full max-w-md fade-in">
 
-      <!-- Back to gateway -->
       <a href="../index.html" class="inline-flex items-center space-x-1.5 text-xs text-slate-500 hover:text-blue-700 mb-6 transition-colors">
         <i class="fa-solid fa-arrow-left"></i><span>Kembali ke Gateway</span>
       </a>
 
-      <!-- Header -->
       <div class="flex items-center space-x-3 mb-6">
         <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-xl shadow-lg shadow-blue-600/25">
           <i class="fa-solid fa-users"></i>
@@ -51,10 +49,8 @@
         </div>
       </div>
 
-      <!-- Card -->
       <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8">
 
-        <!-- Tabs -->
         <div class="flex border-b border-slate-200 mb-6 text-sm">
           <button id="tab-login" onclick="switchTab('login')"
             class="flex-1 pb-3 text-center transition-colors tab-active">
@@ -66,7 +62,6 @@
           </button>
         </div>
 
-        <!-- Error / Success Banner -->
         <div id="auth-msg" class="hidden mb-4 px-4 py-3 rounded-xl text-xs font-semibold"></div>
 
         <!-- ---- LOGIN FORM ---- -->
@@ -160,7 +155,6 @@
                 <i class="fa-solid fa-eye"></i>
               </button>
             </div>
-            <!-- Password Rules -->
             <div class="mt-2 bg-slate-50 rounded-lg p-3 grid grid-cols-2 gap-1 text-[11px]">
               <span id="rule-len" class="pw-rule fail"><i class="fa-solid fa-circle mr-1"></i>Min. 8 karakter</span>
               <span id="rule-lower" class="pw-rule fail"><i class="fa-solid fa-circle mr-1"></i>Huruf kecil (a-z)</span>
@@ -175,11 +169,6 @@
         </form>
 
       </div>
-      <!-- Demo credentials hint -->
-      <div class="mt-4 bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-800">
-        <p class="font-semibold mb-1"><i class="fa-solid fa-circle-info mr-1"></i>Akun Demo Masyarakat</p>
-        <p>Username: <code class="bg-blue-100 px-1 rounded">warga_bekasi</code> &nbsp;|&nbsp; Password: <code class="bg-blue-100 px-1 rounded">WargaBks2026!</code></p>
-      </div>
     </div>
   </main>
 </div>
@@ -187,10 +176,8 @@
 <!-- ===== DASHBOARD SCREEN ===== -->
 <div id="screen-dashboard" class="hidden min-h-screen flex flex-col">
 
-  <!-- Clean whitespace top (no navbar) -->
   <div class="pt-8 sm:pt-12"></div>
 
-  <!-- Top Bar -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
       <div class="flex items-center space-x-3">
@@ -217,7 +204,6 @@
 
   <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
 
-    <!-- Page tabs -->
     <div class="flex space-x-1 bg-slate-200/70 rounded-2xl p-1 mb-8 text-xs font-semibold">
       <button onclick="showPage('aspire')" id="pt-aspire"
         class="flex-1 py-2 rounded-xl text-center transition-all bg-white shadow text-blue-700">
@@ -263,7 +249,7 @@
         <form id="form-laporan" onsubmit="submitLaporan(event)" class="space-y-5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Judul Laporan <span class="text-red-500">*</span></label>
-            <input id="lap-judul" type="text" required placeholder="cth: Jalan berlubang di Jl. KH. Noer Ali"
+            <input id="lap-judul" type="text" required maxlength="255" placeholder="cth: Jalan berlubang di Jl. KH. Noer Ali"
               class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
           </div>
           <div class="grid grid-cols-2 gap-4">
@@ -289,14 +275,28 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi Masalah <span class="text-red-500">*</span></label>
-            <textarea id="lap-deskripsi" required rows="4" placeholder="Jelaskan kondisi, lokasi detail, dampak, dan urgensi masalah..."
+            <textarea id="lap-deskripsi" required rows="4" maxlength="2000" placeholder="Jelaskan kondisi, lokasi detail, dampak, dan urgensi masalah (tautan & skrip dilarang)..."
               class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+            <p class="text-[11px] text-slate-400 mt-1"><i class="fa-solid fa-shield-halved mr-1 text-blue-500"></i>Tautan eksternal (URL) dan skrip berbahaya dilarang keras pada teks laporan.</p>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">URL Foto Bukti</label>
-            <input id="lap-foto" type="url" placeholder="https://..."
-              class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Unggah Foto Bukti (JPG/PNG/WEBP, maks 2MB)</label>
+              <input id="lap-foto-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="handleLapFileUpload(event)"
+                class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1.5">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Atau URL Foto Bukti (HTTPS)</label>
+              <input id="lap-foto" type="url" placeholder="https://..."
+                class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
           </div>
+          <div id="lap-foto-preview-wrap" class="hidden">
+            <img id="lap-foto-preview" alt="Pratinjau Foto" class="h-32 rounded-xl object-cover border border-slate-200">
+            <button type="button" onclick="clearLapFile()" class="mt-1 text-xs text-red-600 hover:underline">Hapus foto unggahan</button>
+          </div>
+
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Latitude <span class="text-red-500">*</span></label>
@@ -366,7 +366,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi Kendala <span class="text-red-500">*</span></label>
-            <textarea id="sis-desc" required rows="4" placeholder="Jelaskan kendala yang Anda alami secara detail..."
+            <textarea id="sis-desc" required rows="4" maxlength="2000" placeholder="Jelaskan kendala yang Anda alami secara detail (tautan & skrip dilarang)..."
               class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
           </div>
           <div id="sis-msg" class="hidden px-4 py-3 rounded-xl text-xs font-semibold"></div>
@@ -382,19 +382,18 @@
 </div>
 
 <script>
-  /* ================================================================
-   * HELPERS
-   * ================================================================ */
   const BASE = location.pathname.includes('/masyarakat/') ? '../' : './';
-
-  // Fix script paths for subfolder
-  document.querySelectorAll('script[src]').forEach(s => {
-    if (s.getAttribute('src').startsWith('../') && !s.src.includes('cdn') && !s.src.includes('unpkg')) {
-      s.src = BASE + s.getAttribute('src').replace('../', '');
-    }
-  });
+  let uploadedLapPhotoDataUrl = '';
 
   function $(id) { return document.getElementById(id); }
+
+  function esc(val) {
+    return window.SecurityApp ? SecurityApp.escapeHtml(val) : String(val || '');
+  }
+
+  function safeImg(src) {
+    return window.SecurityApp ? SecurityApp.sanitizeImageSrc(src) : '';
+  }
 
   function showMsg(id, msg, type) {
     const el = $(id);
@@ -428,6 +427,29 @@
     set('rule-sym', /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(val));
   }
 
+  async function handleLapFileUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) { clearLapFile(); return; }
+    const res = await SecurityApp.validateAndProcessImageFile(file);
+    if (!res.valid) {
+      showMsg('lap-msg', res.error, 'error');
+      clearLapFile();
+      return;
+    }
+    uploadedLapPhotoDataUrl = res.dataUrl;
+    $('lap-foto-preview').src = res.dataUrl;
+    $('lap-foto-preview-wrap').classList.remove('hidden');
+    $('lap-msg').classList.add('hidden');
+  }
+
+  function clearLapFile() {
+    uploadedLapPhotoDataUrl = '';
+    const inp = $('lap-foto-file');
+    if (inp) inp.value = '';
+    $('lap-foto-preview').removeAttribute('src');
+    $('lap-foto-preview-wrap').classList.add('hidden');
+  }
+
   /* ================================================================
    * AUTH
    * ================================================================ */
@@ -454,8 +476,8 @@
     };
     const result = await AuthApp.signUp('masyarakat', payload);
     if (result.success) {
-      showMsg('auth-msg', '✅ Akun berhasil dibuat! Memuat dashboard...', 'success');
-      setTimeout(() => showDashboard(result.user), 1200);
+      showMsg('auth-msg', 'Akun berhasil dibuat! Memuat dashboard...', 'success');
+      setTimeout(() => showDashboard(result.user), 1000);
     } else {
       showMsg('auth-msg', result.error, 'error');
     }
@@ -487,6 +509,10 @@
     const activeBtn = $('pt-' + page);
     if (activeBtn) { activeBtn.classList.add('bg-white', 'shadow', 'text-blue-700'); activeBtn.classList.remove('text-slate-600'); }
 
+    if (page === 'aspire') {
+      const session = AuthApp.getSession();
+      if (session) loadMyLaporan(session);
+    }
     if (page === 'forum') loadForum();
     if (page === 'map') loadMap();
   }
@@ -504,7 +530,7 @@
       ditolak: 'bg-red-100 text-red-800 border-red-200'
     };
     const labels = { menunggu_validasi:'Menunggu Validasi', terverifikasi:'Terverifikasi', dalam_tinjauan:'Dalam Tinjauan', sedang_dikerjakan:'Sedang Dikerjakan', selesai:'Selesai', ditolak:'Ditolak' };
-    return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${map[s]||'bg-slate-100 text-slate-700 border-slate-200'}">${labels[s]||s}</span>`;
+    return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${map[s]||'bg-slate-100 text-slate-700 border-slate-200'}">${esc(labels[s]||s)}</span>`;
   }
 
   function timeAgo(iso) {
@@ -518,37 +544,79 @@
 
   function renderLaporanCard(lap, showUser = false) {
     const tl = (lap.tindak_lanjut || []);
+    const safeFotoBukti = safeImg(lap.foto_bukti);
     const tlHtml = tl.length > 0 ? `
       <div class="mt-4 border-t border-slate-100 pt-4 space-y-2">
         <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tanggapan Pemda</p>
-        ${tl.map(t => `
+        ${tl.map(t => {
+          const safeFotoHasil = safeImg(t.foto_hasil_perbaikan);
+          return `
           <div class="bg-teal-50 rounded-xl p-3 border border-teal-200 text-xs">
             <div class="flex items-center justify-between mb-1">
-              <span class="font-bold text-teal-800"><i class="fa-solid fa-building-columns mr-1"></i>${t.pemda_nama||'Pemda'}</span>
-              <span class="text-teal-600">${timeAgo(t.waktu_update)}</span>
+              <span class="font-bold text-teal-800"><i class="fa-solid fa-building-columns mr-1"></i>${esc(t.pemda_nama||'Pemda')}</span>
+              <span class="text-teal-600">${esc(timeAgo(t.waktu_update))}</span>
             </div>
-            <p class="text-slate-700 leading-relaxed">${t.keterangan_tindakan}</p>
-            ${t.foto_hasil_perbaikan ? `<img src="${t.foto_hasil_perbaikan}" alt="Foto Hasil" class="mt-2 rounded-lg w-full object-cover max-h-32" onerror="this.style.display='none'">` : ''}
-          </div>`).join('')}
+            <p class="text-slate-700 leading-relaxed">${esc(t.keterangan_tindakan)}</p>
+            ${safeFotoHasil ? `<img src="${safeFotoHasil}" alt="Foto Hasil" class="mt-2 rounded-lg w-full object-cover max-h-32" onerror="this.style.display='none'">` : ''}
+          </div>`;
+        }).join('')}
+      </div>` : '';
+
+    const lapId = Number(lap.laporan_id);
+    const comments = DBService.getKomentar(lapId);
+    const commentsHtml = showUser ? `
+      <div class="mt-4 border-t border-slate-100 pt-3 space-y-2">
+        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider"><i class="fa-solid fa-comment-dots mr-1"></i>Komentar Warga (${comments.length})</p>
+        <div class="space-y-1.5" id="comments-wrap-${lapId}">
+          ${comments.map(c => `
+            <div class="bg-slate-50 rounded-lg px-3 py-2 border border-slate-200 text-xs">
+              <span class="font-bold text-slate-800">${esc(c.nama)}</span>
+              <span class="text-[10px] text-slate-400 ml-1.5">${esc(timeAgo(c.waktu))}</span>
+              <p class="text-slate-600 mt-0.5">${esc(c.isi_komentar)}</p>
+            </div>`).join('')}
+        </div>
+        <form onsubmit="submitForumComment(event, ${lapId})" class="flex gap-2 pt-1">
+          <input id="comment-input-${lapId}" type="text" maxlength="500" required
+            placeholder="Tulis komentar (tanpa tautan/skrip)..."
+            class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Kirim</button>
+        </form>
+        <p id="comment-err-${lapId}" class="hidden text-[11px] text-red-600 font-semibold"></p>
       </div>` : '';
 
     return `
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-        ${lap.foto_bukti ? `<img src="${lap.foto_bukti}" alt="Foto Bukti" class="w-full object-cover h-36" onerror="this.style.display='none'">` : ''}
+        ${safeFotoBukti ? `<img src="${safeFotoBukti}" alt="Foto Bukti" class="w-full object-cover h-36" onerror="this.style.display='none'">` : ''}
         <div class="p-5">
           <div class="flex items-start justify-between gap-2 mb-2">
-            <h3 class="font-bold text-slate-900 text-sm leading-snug">${lap.judul_laporan}</h3>
+            <h3 class="font-bold text-slate-900 text-sm leading-snug">${esc(lap.judul_laporan)}</h3>
             ${statusBadge(lap.status_laporan)}
           </div>
-          ${showUser ? `<p class="text-[11px] text-slate-500 mb-2"><i class="fa-solid fa-user mr-1"></i>${lap.pelapor_nama} · ${lap.pelapor_domisili}</p>` : ''}
-          <p class="text-xs text-slate-600 leading-relaxed mb-3">${lap.deskripsi_masalah}</p>
+          ${showUser ? `<p class="text-[11px] text-slate-500 mb-2"><i class="fa-solid fa-user mr-1"></i>${esc(lap.pelapor_nama)} · ${esc(lap.pelapor_domisili)}</p>` : ''}
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">${esc(lap.deskripsi_masalah)}</p>
           <div class="flex items-center justify-between text-[10px] text-slate-400">
-            <span><i class="fa-solid fa-tag mr-1"></i>${lap.infrastruktur_nama||'Fasilitas Umum'}</span>
-            <span><i class="fa-regular fa-clock mr-1"></i>${timeAgo(lap.tanggal_lapor)}</span>
+            <span><i class="fa-solid fa-tag mr-1"></i>${esc(lap.infrastruktur_nama||'Fasilitas Umum')}</span>
+            <span><i class="fa-regular fa-clock mr-1"></i>${esc(timeAgo(lap.tanggal_lapor))}</span>
           </div>
           ${tlHtml}
+          ${commentsHtml}
         </div>
       </div>`;
+  }
+
+  async function submitForumComment(e, lapId) {
+    e.preventDefault();
+    const inp = $('comment-input-' + lapId);
+    const errEl = $('comment-err-' + lapId);
+    errEl.classList.add('hidden');
+    const res = await DBService.addKomentar(lapId, inp.value);
+    if (!res.success) {
+      errEl.textContent = res.error;
+      errEl.classList.remove('hidden');
+      return;
+    }
+    inp.value = '';
+    loadForum();
   }
 
   async function loadMyLaporan(user) {
@@ -604,7 +672,7 @@
         });
         L.marker([lap.latitude, lap.longitude], { icon })
           .addTo(mapInstance)
-          .bindPopup(`<b>${lap.judul_laporan}</b><br><span style="font-size:11px">${lap.status_laporan}</span>`);
+          .bindPopup(`<b>${esc(lap.judul_laporan)}</b><br><span style="font-size:11px">${esc(lap.status_laporan)}</span>`);
       });
     } catch (e) {}
   }
@@ -613,6 +681,7 @@
     try {
       const data = await DBService.getInfrastruktur();
       const sel = $('lap-infra');
+      sel.innerHTML = '<option value="">– Pilih Infrastruktur –</option>';
       (data || []).forEach(i => {
         const opt = document.createElement('option');
         opt.value = i.infrastruktur_id;
@@ -628,6 +697,7 @@
   async function submitLaporan(e) {
     e.preventDefault();
     const session = AuthApp.getSession();
+    const fotoValue = uploadedLapPhotoDataUrl || $('lap-foto').value;
     const result = await DBService.createLaporan({
       user_id: session ? session.user_id : null,
       infrastruktur_id: $('lap-infra').value || null,
@@ -635,14 +705,15 @@
       kategori: $('lap-kategori').value,
       judul_laporan: $('lap-judul').value,
       deskripsi_masalah: $('lap-deskripsi').value,
-      foto_bukti: $('lap-foto').value,
+      foto_bukti: fotoValue,
       latitude: $('lap-lat').value,
       longitude: $('lap-lng').value
     });
     if (result.success) {
-      showMsg('lap-msg', '✅ Laporan berhasil dikirim! Pemda akan segera menanggapi.', 'success');
+      showMsg('lap-msg', 'Laporan berhasil dikirim! Pemda akan segera menanggapi.', 'success');
       $('form-laporan').reset();
-      setTimeout(() => showPage('aspire'), 1500);
+      clearLapFile();
+      setTimeout(() => showPage('aspire'), 1200);
     } else {
       showMsg('lap-msg', result.error || 'Gagal mengirim laporan.', 'error');
     }
@@ -661,10 +732,10 @@
       deskripsi_kendala: $('sis-desc').value
     });
     if (result.success) {
-      showMsg('sis-msg', '✅ Kendala terkirim ke Admin. Terima kasih atas laporan Anda!', 'success');
+      showMsg('sis-msg', 'Kendala terkirim ke Admin. Terima kasih atas laporan Anda!', 'success');
       $('form-sistem').reset();
     } else {
-      showMsg('sis-msg', 'Gagal mengirim laporan kendala.', 'error');
+      showMsg('sis-msg', result.error || 'Gagal mengirim laporan kendala.', 'error');
     }
   }
 
@@ -672,6 +743,11 @@
    * INIT
    * ================================================================ */
   window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    if (tab === 'signup' || tab === 'login') {
+      switchTab(tab);
+    }
     const session = AuthApp.getSession();
     if (session && session.role === 'masyarakat') {
       showDashboard(session);

@@ -1,9 +1,25 @@
 // ==============================================================================
 // DATABASE SERVICE (SEKITARNYA BEKASI)
 // Supabase Cloud Integration with Local Storage Demo Fallback
+// Seluruh input teks/komentar, unggahan foto, dan otorisasi peran divalidasi ketat
 // ==============================================================================
 
 window.DBService = (function () {
+  function getSec() {
+    return window.SecurityApp || null;
+  }
+
+  function requireSession(allowedRoles) {
+    const session = window.AuthApp ? window.AuthApp.getSession() : null;
+    if (!session) {
+      return { ok: false, error: 'Sesi login tidak ditemukan. Silakan masuk terlebih dahulu.' };
+    }
+    if (allowedRoles && !allowedRoles.includes(session.role)) {
+      return { ok: false, error: 'Akses ditolak: peran Anda tidak memiliki izin untuk aksi ini.' };
+    }
+    return { ok: true, session };
+  }
+
   const DEFAULT_SEED_LAPORAN = [
     {
       laporan_id: 1,
@@ -104,7 +120,6 @@ window.DBService = (function () {
     }
   ];
 
-  // Helper local storage untuk fallback offline jika Supabase tidak disetel
   function getLocalData(key, fallback) {
     try {
       const d = localStorage.getItem('sb_mock_' + key);
@@ -154,7 +169,6 @@ window.DBService = (function () {
         const { data, error } = await q;
         if (error) throw error;
 
-        // Normalisasi format untuk frontend
         return data.map(item => ({
           laporan_id: item.laporan_id,
           user_id: item.user_id,
@@ -187,7 +201,6 @@ window.DBService = (function () {
       }
     }
 
-    // Fallback Mock LocalStorage
     let list = getLocalData('laporan', DEFAULT_SEED_LAPORAN);
     if (filter.is_spam !== undefined) {
       list = list.filter(l => Boolean(l.is_spam) === Boolean(filter.is_spam));
@@ -201,22 +214,51 @@ window.DBService = (function () {
     return list;
   }
 
-  // 2. Buat Laporan Baru (Masyarakat)
+  // 2. Buat Laporan Baru (Masyarakat) dengan validasi ketat teks, link, skrip & unggahan
   async function createLaporan(payload) {
-    const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
-    const session = window.AuthApp ? window.AuthApp.getSession() : null;
-    const userId = session ? session.user_id : (payload.user_id || 4);
+    const auth = requireSession(['masyarakat', 'pemda', 'admin']);
+    if (!auth.ok) return { success: false, error: auth.error };
 
+    const sec = getSec();
+    const session = auth.session;
+    const userId = session.user_id;
+
+    let judulClean = (payload.judul_laporan || '').trim();
+    let deskClean = (payload.deskripsi_masalah || '').trim();
+    let fotoClean = (payload.foto_bukti || '').trim();
+    let latNum = parseFloat(payload.latitude);
+    let lngNum = parseFloat(payload.longitude);
+
+    if (sec) {
+      const jCheck = sec.validateTextInput(payload.judul_laporan, 'Judul Laporan', { required: true, minLength: 5, maxLength: 255 });
+      if (!jCheck.valid) return { success: false, error: jCheck.error };
+      judulClean = jCheck.value;
+
+      const dCheck = sec.validateTextInput(payload.deskripsi_masalah, 'Deskripsi / Komentar Laporan', { required: true, minLength: 10, maxLength: 2000 });
+      if (!dCheck.valid) return { success: false, error: dCheck.error };
+      deskClean = dCheck.value;
+
+      const fCheck = sec.validateUploadUrl(payload.foto_bukti);
+      if (!fCheck.valid) return { success: false, error: fCheck.error };
+      fotoClean = fCheck.value;
+
+      const cCheck = sec.validateCoordinates(payload.latitude, payload.longitude);
+      if (!cCheck.valid) return { success: false, error: cCheck.error };
+      latNum = cCheck.latitude;
+      lngNum = cCheck.longitude;
+    }
+
+    const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
     if (sb) {
       try {
         const insertObj = {
           user_id: userId,
           infrastruktur_id: payload.infrastruktur_id || null,
-          judul_laporan: payload.judul_laporan,
-          deskripsi_masalah: payload.deskripsi_masalah,
-          foto_bukti: payload.foto_bukti || 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=600&auto=format&fit=crop&q=80',
-          latitude: parseFloat(payload.latitude) || -6.2383,
-          longitude: parseFloat(payload.longitude) || 106.9756,
+          judul_laporan: judulClean,
+          deskripsi_masalah: deskClean,
+          foto_bukti: fotoClean || 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=600&auto=format&fit=crop&q=80',
+          latitude: latNum,
+          longitude: lngNum,
           status_laporan: 'menunggu_validasi',
           is_spam: false
         };
@@ -224,7 +266,6 @@ window.DBService = (function () {
         const { data, error } = await sb.from('laporan_masalah').insert(insertObj).select('*').single();
         if (error) throw error;
 
-        // Auto insert AI Validation
         try {
           await sb.from('validasi_ai').insert({
             laporan_id: data.laporan_id,
@@ -242,22 +283,21 @@ window.DBService = (function () {
       }
     }
 
-    // Local Mock Fallback
     const list = getLocalData('laporan', DEFAULT_SEED_LAPORAN);
     const newLaporan = {
       laporan_id: Date.now(),
       user_id: userId,
-      username: session ? session.username : 'warga_bekasi',
-      pelapor_nama: session ? session.nama : 'Budi Santoso',
-      pelapor_domisili: session ? session.domisili : 'Bekasi Barat',
+      username: session.username,
+      pelapor_nama: session.nama,
+      pelapor_domisili: session.domisili || 'Kota Bekasi',
       infrastruktur_id: payload.infrastruktur_id || 1,
       infrastruktur_nama: payload.infrastruktur_nama || 'Fasilitas Umum Bekasi',
       kategori: payload.kategori || 'jalan',
-      judul_laporan: payload.judul_laporan,
-      deskripsi_masalah: payload.deskripsi_masalah,
-      foto_bukti: payload.foto_bukti || 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=600&auto=format&fit=crop&q=80',
-      latitude: parseFloat(payload.latitude) || -6.2383,
-      longitude: parseFloat(payload.longitude) || 106.9756,
+      judul_laporan: judulClean,
+      deskripsi_masalah: deskClean,
+      foto_bukti: fotoClean || 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=600&auto=format&fit=crop&q=80',
+      latitude: latNum,
+      longitude: lngNum,
       status_laporan: 'menunggu_validasi',
       is_spam: false,
       tanggal_lapor: new Date().toISOString(),
@@ -270,18 +310,32 @@ window.DBService = (function () {
 
   // 3. Tanggapan / Balasan Resmi Masalah (Pemda)
   async function submitTindakLanjut(payload) {
-    const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
-    const session = window.AuthApp ? window.AuthApp.getSession() : null;
-    const pemdaId = session ? session.user_id : 2;
+    const auth = requireSession(['pemda', 'admin']);
+    if (!auth.ok) return { success: false, error: auth.error };
 
+    const sec = getSec();
+    const session = auth.session;
+    const pemdaId = session.user_id;
     const laporanId = payload.laporan_id;
-    const statusBaru = payload.status_terbaru || 'selesai';
-    const keterangan = payload.keterangan_tindakan;
-    const foto = payload.foto_hasil_perbaikan || '';
+    const allowedStatuses = ['terverifikasi', 'sedang_dikerjakan', 'selesai', 'ditolak', 'dalam_tinjauan'];
+    const statusBaru = allowedStatuses.includes(payload.status_terbaru) ? payload.status_terbaru : 'selesai';
 
+    let keterangan = (payload.keterangan_tindakan || '').trim();
+    let foto = (payload.foto_hasil_perbaikan || '').trim();
+
+    if (sec) {
+      const kCheck = sec.validateTextInput(payload.keterangan_tindakan, 'Keterangan / Komentar Tindakan', { required: true, minLength: 5, maxLength: 2000 });
+      if (!kCheck.valid) return { success: false, error: kCheck.error };
+      keterangan = kCheck.value;
+
+      const fCheck = sec.validateUploadUrl(payload.foto_hasil_perbaikan);
+      if (!fCheck.valid) return { success: false, error: fCheck.error };
+      foto = fCheck.value;
+    }
+
+    const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
     if (sb) {
       try {
-        // 1. Simpan Tindak Lanjut
         const { data: tlData, error: tlErr } = await sb.from('tindak_lanjut').insert({
           laporan_id: laporanId,
           pemda_id: pemdaId,
@@ -291,19 +345,17 @@ window.DBService = (function () {
         }).select('*').single();
         if (tlErr) throw tlErr;
 
-        // 2. Update status_laporan di tabel laporan_masalah
         const { error: updErr } = await sb.from('laporan_masalah')
           .update({ status_laporan: statusBaru })
           .eq('laporan_id', laporanId);
         if (updErr) throw updErr;
 
-        // 3. Buat notifikasi ke pembuat laporan
         try {
           if (payload.user_id) {
             await sb.from('notifikasi').insert({
               user_id: payload.user_id,
               laporan_id: laporanId,
-              pesan: `Laporan Anda telah ditanggapi oleh ${session ? session.nama : 'Pemda Kota Bekasi'} dengan status: ${statusBaru.toUpperCase()}.`
+              pesan: `Laporan Anda telah ditanggapi oleh ${session.nama || 'Pemda Kota Bekasi'} dengan status: ${statusBaru.toUpperCase()}.`
             });
           }
         } catch (notifErr) {}
@@ -314,7 +366,6 @@ window.DBService = (function () {
       }
     }
 
-    // Local Mock Fallback
     const list = getLocalData('laporan', DEFAULT_SEED_LAPORAN);
     const lap = list.find(l => l.laporan_id == laporanId);
     if (lap) {
@@ -323,7 +374,7 @@ window.DBService = (function () {
       lap.tindak_lanjut.unshift({
         tindak_lanjut_id: Date.now(),
         pemda_id: pemdaId,
-        pemda_nama: session ? session.nama : 'Pemerintah Daerah Kota Bekasi',
+        pemda_nama: session.nama || 'Pemerintah Daerah Kota Bekasi',
         keterangan_tindakan: keterangan,
         foto_hasil_perbaikan: foto,
         status_terbaru: statusBaru,
@@ -335,8 +386,11 @@ window.DBService = (function () {
     return { success: false, error: 'Laporan tidak ditemukan' };
   }
 
-  // 4. Moderasi Spam (Admin)
+  // 4. Moderasi Spam (Khusus Admin)
   async function toggleSpam(laporanId, currentStatus) {
+    const auth = requireSession(['admin']);
+    if (!auth.ok) return { success: false, error: auth.error };
+
     const newSpamState = !currentStatus;
     const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
     if (sb) {
@@ -359,8 +413,11 @@ window.DBService = (function () {
     return { success: false, error: 'Laporan tidak ditemukan' };
   }
 
-  // 5. Hapus Laporan (Admin)
+  // 5. Hapus Laporan (Khusus Admin)
   async function deleteLaporan(laporanId) {
+    const auth = requireSession(['admin']);
+    if (!auth.ok) return { success: false, error: auth.error };
+
     const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
     if (sb) {
       try {
@@ -378,8 +435,11 @@ window.DBService = (function () {
     return { success: true };
   }
 
-  // 6. Ambil Pengguna (Admin)
+  // 6. Ambil Pengguna (Khusus Admin, tanpa password/hash)
   async function getUsers() {
+    const auth = requireSession(['admin']);
+    if (!auth.ok) return [];
+
     const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
     if (sb) {
       try {
@@ -396,6 +456,9 @@ window.DBService = (function () {
 
   // 7. Laporan Kendala Sistem Website (Pelaporan ke Admin)
   async function getLaporanSistem() {
+    const auth = requireSession(['admin']);
+    if (!auth.ok) return [];
+
     const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
     if (sb) {
       try {
@@ -410,17 +473,44 @@ window.DBService = (function () {
   }
 
   async function createLaporanSistem(payload) {
-    const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
-    const session = window.AuthApp ? window.AuthApp.getSession() : null;
+    const auth = requireSession(['masyarakat', 'pemda', 'admin']);
+    if (!auth.ok) return { success: false, error: auth.error };
 
+    const sec = getSec();
+    const session = auth.session;
+
+    let namaPelapor = payload.nama_pelapor || session.nama || 'Pengguna';
+    let emailPelapor = payload.email_pelapor || session.email || 'user@bekasi.go.id';
+    let kategoriKendala = payload.kategori_kendala || 'Bug Antarmuka';
+    let deskripsiKendala = (payload.deskripsi_kendala || '').trim();
+
+    if (sec) {
+      const nCheck = sec.validateTextInput(namaPelapor, 'Nama Pelapor', { required: true, maxLength: 150 });
+      if (!nCheck.valid) return { success: false, error: nCheck.error };
+      namaPelapor = nCheck.value;
+
+      const eCheck = sec.validateEmail(emailPelapor);
+      if (!eCheck.valid) return { success: false, error: eCheck.error };
+      emailPelapor = eCheck.value;
+
+      const katCheck = sec.validateTextInput(kategoriKendala, 'Kategori Kendala', { required: true, maxLength: 100 });
+      if (!katCheck.valid) return { success: false, error: katCheck.error };
+      kategoriKendala = katCheck.value;
+
+      const dCheck = sec.validateTextInput(deskripsiKendala, 'Deskripsi Kendala', { required: true, minLength: 5, maxLength: 2000 });
+      if (!dCheck.valid) return { success: false, error: dCheck.error };
+      deskripsiKendala = dCheck.value;
+    }
+
+    const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
     if (sb) {
       try {
         const { data, error } = await sb.from('laporan_sistem').insert({
-          user_id: session ? session.user_id : null,
-          nama_pelapor: payload.nama_pelapor || (session ? session.nama : 'Pengguna'),
-          email_pelapor: payload.email_pelapor || (session ? session.email : 'user@bekasi.go.id'),
-          kategori_kendala: payload.kategori_kendala || 'Bug Antarmuka',
-          deskripsi_kendala: payload.deskripsi_kendala
+          user_id: session.user_id,
+          nama_pelapor: namaPelapor,
+          email_pelapor: emailPelapor,
+          kategori_kendala: kategoriKendala,
+          deskripsi_kendala: deskripsiKendala
         }).select('*').single();
         if (error) throw error;
         return { success: true, data };
@@ -432,10 +522,10 @@ window.DBService = (function () {
     const list = getLocalData('laporan_sistem', DEFAULT_LAPORAN_SISTEM);
     const newTiket = {
       kendala_id: Date.now(),
-      nama_pelapor: payload.nama_pelapor || (session ? session.nama : 'Pengguna'),
-      email_pelapor: payload.email_pelapor || (session ? session.email : 'user@bekasi.go.id'),
-      kategori_kendala: payload.kategori_kendala || 'Bug Sistem',
-      deskripsi_kendala: payload.deskripsi_kendala,
+      nama_pelapor: namaPelapor,
+      email_pelapor: emailPelapor,
+      kategori_kendala: kategoriKendala,
+      deskripsi_kendala: deskripsiKendala,
       status_kendala: 'menunggu_penanganan',
       catatan_admin: '',
       tanggal_lapor: new Date().toISOString()
@@ -446,12 +536,26 @@ window.DBService = (function () {
   }
 
   async function resolveLaporanSistem(kendalaId, status, catatan) {
+    const auth = requireSession(['admin']);
+    if (!auth.ok) return { success: false, error: auth.error };
+
+    const sec = getSec();
+    const allowed = ['menunggu_penanganan', 'sedang_ditangani', 'selesai', 'tidak_valid'];
+    const cleanStatus = allowed.includes(status) ? status : 'sedang_ditangani';
+
+    let cleanCatatan = (catatan || '').trim();
+    if (sec) {
+      const cCheck = sec.validateTextInput(cleanCatatan, 'Catatan Admin', { required: false, maxLength: 1000 });
+      if (!cCheck.valid) return { success: false, error: cCheck.error };
+      cleanCatatan = cCheck.value;
+    }
+
     const sb = window.AuthApp ? window.AuthApp.getSupabase() : null;
     if (sb) {
       try {
         const { error } = await sb.from('laporan_sistem').update({
-          status_kendala: status,
-          catatan_admin: catatan
+          status_kendala: cleanStatus,
+          catatan_admin: cleanCatatan
         }).eq('kendala_id', kendalaId);
         if (error) throw error;
         return { success: true };
@@ -461,12 +565,12 @@ window.DBService = (function () {
     const list = getLocalData('laporan_sistem', DEFAULT_LAPORAN_SISTEM);
     const item = list.find(k => k.kendala_id == kendalaId);
     if (item) {
-      item.status_kendala = status;
-      item.catatan_admin = catatan;
+      item.status_kendala = cleanStatus;
+      item.catatan_admin = cleanCatatan;
       setLocalData('laporan_sistem', list);
       return { success: true };
     }
-    return { success: false };
+    return { success: false, error: 'Tiket tidak ditemukan.' };
   }
 
   // 8. Ambil Infrastruktur
@@ -482,6 +586,44 @@ window.DBService = (function () {
     return DEFAULT_INFRASTRUKTUR;
   }
 
+  // 9. Komentar Publik Tervalidasi (Anti-XSS & Anti-Suspicious Link)
+  function getKomentar(laporanId) {
+    const all = getLocalData('komentar', {});
+    return Array.isArray(all[String(laporanId)]) ? all[String(laporanId)] : [];
+  }
+
+  async function addKomentar(laporanId, isiKomentar) {
+    const auth = requireSession(['masyarakat', 'pemda', 'admin']);
+    if (!auth.ok) return { success: false, error: auth.error };
+
+    const sec = getSec();
+    let cleanText = (isiKomentar || '').trim();
+    if (sec) {
+      const check = sec.validateTextInput(isiKomentar, 'Komentar', { required: true, minLength: 2, maxLength: 500 });
+      if (!check.valid) return { success: false, error: check.error };
+      cleanText = check.value;
+    } else if (!cleanText) {
+      return { success: false, error: 'Komentar wajib diisi.' };
+    }
+
+    const session = auth.session;
+    const all = getLocalData('komentar', {});
+    const key = String(laporanId);
+    if (!Array.isArray(all[key])) all[key] = [];
+    const entry = {
+      komentar_id: Date.now(),
+      laporan_id: laporanId,
+      user_id: session.user_id,
+      nama: session.nama || session.username,
+      role: session.role,
+      isi_komentar: cleanText,
+      waktu: new Date().toISOString()
+    };
+    all[key].push(entry);
+    setLocalData('komentar', all);
+    return { success: true, data: entry };
+  }
+
   return {
     getLaporan,
     createLaporan,
@@ -492,6 +634,8 @@ window.DBService = (function () {
     getLaporanSistem,
     createLaporanSistem,
     resolveLaporanSistem,
-    getInfrastruktur
+    getInfrastruktur,
+    getKomentar,
+    addKomentar
   };
 })();

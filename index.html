@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sekitarnya Bekasi - Portal Kolaboratif Fasilitas Publik</title>
-  
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome Icons -->
@@ -12,6 +12,7 @@
   <!-- Supabase JS Client v2 (CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
+  <script src="security.js"></script>
   <script src="auth.js"></script>
   <!-- Google Fonts Inter -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -30,17 +31,51 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
 
-  <!-- CLEAN WHITESPACE AT TOP (Upper Navbar Removed per Task 2) -->
-  <div class="pt-8 sm:pt-12"></div>
+  <!-- TOP NAVBAR (2 ELEMENTS: LOGIN & SIGN UP -> MASING-MASING PORTAL SUBJEK) -->
+  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center space-x-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-sm text-base">
+          <i class="fa-solid fa-city"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-slate-900 text-base tracking-tight">Sekitarnya Bekasi</span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Kota Bekasi</span>
+        </div>
+      </a>
+
+      <!-- Navigasi Fasilitas (Desktop) -->
+      <div class="hidden md:flex items-center space-x-5 text-xs font-semibold text-slate-600">
+        <a href="#transportasi-publik" class="hover:text-emerald-700 transition-colors">Transportasi</a>
+        <a href="#pasar-bekasi" class="hover:text-emerald-700 transition-colors">Pasar</a>
+        <a href="#tempat-ikonik" class="hover:text-emerald-700 transition-colors">Tempat Ikonik</a>
+        <a href="#portal-peran" class="hover:text-emerald-700 transition-colors">Portal Peran</a>
+      </div>
+
+      <!-- Dua Elemen Navbar: Login & Sign Up -->
+      <div class="flex items-center space-x-2.5">
+        <button id="nav-btn-login" type="button" onclick="openPortalModal('login')"
+          class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all">
+          <i class="fa-solid fa-right-to-bracket text-emerald-600"></i>
+          <span>Login</span>
+        </button>
+        <button id="nav-btn-signup" type="button" onclick="openPortalModal('signup')"
+          class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm shadow-emerald-600/20 transition-all">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Sign Up</span>
+        </button>
+      </div>
+    </div>
+  </nav>
 
   <!-- MAIN CONTAINER -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-1 w-full flex flex-col justify-center">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full">
 
     <!-- HERO HEADER -->
-    <div class="text-center max-w-3xl mx-auto space-y-4">
+    <section class="text-center max-w-3xl mx-auto space-y-4">
       <div class="inline-flex items-center space-x-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1 rounded-full text-xs font-semibold">
         <i class="fa-solid fa-cloud text-emerald-600"></i>
-        <span>Supabase Serverless Cloud Architecture</span>
+        <span>Portal Informasi Publik & Aspirasi Kota Bekasi</span>
       </div>
 
       <div class="flex items-center justify-center space-x-3">
@@ -51,101 +86,211 @@
       </div>
 
       <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-        Platform Kolaboratif Aspirasi & Penanganan Fasilitas Umum Kota Bekasi. Silakan pilih portal masuk sesuai dengan peran Anda di bawah ini:
+        Platform kolaboratif pelaporan fasilitas umum sekaligus panduan informasi transportasi publik, pasar tradisional & modern, serta destinasi ikonik di Kota Bekasi.
       </p>
-    </div>
 
-    <!-- 3 SEPARATE ROLE GATEWAY CARDS (TASK 3: SEPARATE PATHS & WORKFLOWS) -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-
-      <!-- 1. PORTAL MASYARAKAT -->
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between group hover:border-blue-300 relative overflow-hidden">
-        <div class="absolute -top-12 -right-12 w-28 h-28 bg-blue-50 rounded-full group-hover:scale-125 transition-transform duration-300 pointer-events-none"></div>
-        <div>
-          <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl mb-5 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300 shadow-sm">
-            <i class="fa-solid fa-users"></i>
-          </div>
-          <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full uppercase tracking-wider border border-blue-200 inline-block mb-2">
-            Kanal Warga
-          </span>
-          <h2 class="text-xl font-bold text-slate-900 mb-2">Portal Masyarakat</h2>
-          <p class="text-xs text-slate-500 leading-relaxed mb-4">
-            Salurkan aspirasi, laporkan jalan berlubang, lampu jalan mati, atau saluran mampet, dan pantau respon resmi dari Pemda Kota Bekasi.
-          </p>
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-[11px] text-slate-600 space-y-1 mb-6">
-            <div><i class="fa-solid fa-key mr-1.5 text-blue-500"></i><strong>Login:</strong> Username atau Email</div>
-            <div><i class="fa-solid fa-user-plus mr-1.5 text-blue-500"></i><strong>Daftar:</strong> Password karakter kombinasi</div>
-          </div>
-        </div>
-        <a href="masyarakat.html" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs text-center flex items-center justify-center space-x-2 transition-all shadow-md shadow-blue-600/20">
-          <span>Masuk ke Portal Masyarakat</span>
-          <i class="fa-solid fa-arrow-right text-[11px]"></i>
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <a href="#transportasi-publik" class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-emerald-400 hover:text-emerald-700 transition-colors">
+          <i class="fa-solid fa-train-subway mr-1 text-emerald-600"></i>Transportasi Publik
+        </a>
+        <a href="#pasar-bekasi" class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-amber-400 hover:text-amber-700 transition-colors">
+          <i class="fa-solid fa-basket-shopping mr-1 text-amber-600"></i>Pasar Kota Bekasi
+        </a>
+        <a href="#tempat-ikonik" class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-blue-400 hover:text-blue-700 transition-colors">
+          <i class="fa-solid fa-landmark mr-1 text-blue-600"></i>Tempat Ikonik
         </a>
       </div>
+    </section>
 
-      <!-- 2. PORTAL PEMDA -->
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between group hover:border-teal-300 relative overflow-hidden">
-        <div class="absolute -top-12 -right-12 w-28 h-28 bg-teal-50 rounded-full group-hover:scale-125 transition-transform duration-300 pointer-events-none"></div>
-        <div>
-          <div class="w-14 h-14 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl mb-5 group-hover:bg-teal-600 group-hover:text-white transition-colors duration-300 shadow-sm">
-            <i class="fa-solid fa-building-columns"></i>
+    <!-- 3 SEPARATE ROLE GATEWAY CARDS -->
+    <section id="portal-peran" class="mt-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- 1. PORTAL MASYARAKAT -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between group hover:border-blue-300 relative overflow-hidden">
+          <div class="absolute -top-12 -right-12 w-28 h-28 bg-blue-50 rounded-full group-hover:scale-125 transition-transform duration-300 pointer-events-none"></div>
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl mb-5 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300 shadow-sm">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full uppercase tracking-wider border border-blue-200 inline-block mb-2">
+              Kanal Warga
+            </span>
+            <h2 class="text-xl font-bold text-slate-900 mb-2">Portal Masyarakat</h2>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">
+              Salurkan aspirasi, laporkan jalan berlubang, lampu jalan mati, atau saluran mampet, dan pantau respon resmi dari Pemda Kota Bekasi.
+            </p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-[11px] text-slate-600 space-y-1 mb-6">
+              <div><i class="fa-solid fa-key mr-1.5 text-blue-500"></i><strong>Login:</strong> Username atau Email</div>
+              <div><i class="fa-solid fa-user-plus mr-1.5 text-blue-500"></i><strong>Daftar:</strong> Password karakter kombinasi</div>
+            </div>
           </div>
-          <span class="text-[10px] font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full uppercase tracking-wider border border-teal-200 inline-block mb-2">
-            Pemerintah Daerah
-          </span>
-          <h2 class="text-xl font-bold text-slate-900 mb-2">Portal Pemda</h2>
-          <p class="text-xs text-slate-500 leading-relaxed mb-4">
-            Menerima antrean aspirasi masyarakat, mengklarifikasi status lapangan, dan wajib memberikan balasan resmi & foto perbaikan fisik.
-          </p>
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-[11px] text-slate-600 space-y-1 mb-6">
-            <div><i class="fa-solid fa-key mr-1.5 text-teal-600"></i><strong>Login:</strong> Username Petugas</div>
-            <div><i class="fa-solid fa-reply mr-1.5 text-teal-600"></i><strong>Wewenang:</strong> Balas & Selesaikan Masalah</div>
-          </div>
+          <a href="masyarakat.html" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs text-center flex items-center justify-center space-x-2 transition-all shadow-md shadow-blue-600/20">
+            <span>Masuk ke Portal Masyarakat</span>
+            <i class="fa-solid fa-arrow-right text-[11px]"></i>
+          </a>
         </div>
-        <a href="pemda.html" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl text-xs text-center flex items-center justify-center space-x-2 transition-all shadow-md shadow-teal-600/20">
-          <span>Masuk ke Portal Pemda</span>
-          <i class="fa-solid fa-arrow-right text-[11px]"></i>
-        </a>
+
+        <!-- 2. PORTAL PEMDA -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between group hover:border-teal-300 relative overflow-hidden">
+          <div class="absolute -top-12 -right-12 w-28 h-28 bg-teal-50 rounded-full group-hover:scale-125 transition-transform duration-300 pointer-events-none"></div>
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl mb-5 group-hover:bg-teal-600 group-hover:text-white transition-colors duration-300 shadow-sm">
+              <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <span class="text-[10px] font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full uppercase tracking-wider border border-teal-200 inline-block mb-2">
+              Pemerintah Daerah
+            </span>
+            <h2 class="text-xl font-bold text-slate-900 mb-2">Portal Pemda</h2>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">
+              Menerima antrean aspirasi masyarakat, mengklarifikasi status lapangan, dan wajib memberikan balasan resmi & foto perbaikan fisik.
+            </p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-[11px] text-slate-600 space-y-1 mb-6">
+              <div><i class="fa-solid fa-key mr-1.5 text-teal-600"></i><strong>Login:</strong> Username Petugas</div>
+              <div><i class="fa-solid fa-reply mr-1.5 text-teal-600"></i><strong>Wewenang:</strong> Balas & Selesaikan Masalah</div>
+            </div>
+          </div>
+          <a href="pemda.html" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl text-xs text-center flex items-center justify-center space-x-2 transition-all shadow-md shadow-teal-600/20">
+            <span>Masuk ke Portal Pemda</span>
+            <i class="fa-solid fa-arrow-right text-[11px]"></i>
+          </a>
+        </div>
+
+        <!-- 3. PORTAL ADMIN -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between group hover:border-purple-300 relative overflow-hidden">
+          <div class="absolute -top-12 -right-12 w-28 h-28 bg-purple-50 rounded-full group-hover:scale-125 transition-transform duration-300 pointer-events-none"></div>
+          <div>
+            <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-2xl mb-5 group-hover:bg-purple-700 group-hover:text-white transition-colors duration-300 shadow-sm">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full uppercase tracking-wider border border-purple-200 inline-block mb-2">
+              Highest Privilege
+            </span>
+            <h2 class="text-xl font-bold text-slate-900 mb-2">Portal Admin</h2>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">
+              Pusat moderasi laporan, penanganan spam, kelola hak akses akun pengguna, serta menangani tiket aduan kendala website.
+            </p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-[11px] text-slate-600 space-y-1 mb-6">
+              <div><i class="fa-solid fa-lock mr-1.5 text-purple-600"></i><strong>Login Khusus:</strong> Username <code>admin</code></div>
+              <div><i class="fa-solid fa-crown mr-1.5 text-purple-600"></i><strong>Wewenang:</strong> Moderasi Penuh & Database</div>
+            </div>
+          </div>
+          <a href="admin.html" class="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-3 rounded-xl text-xs text-center flex items-center justify-center space-x-2 transition-all shadow-md shadow-purple-700/20">
+            <span>Masuk ke Portal Admin</span>
+            <i class="fa-solid fa-arrow-right text-[11px]"></i>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: INFORMASI TRANSPORTASI PUBLIK (GOOGLE MAPS TRANSIT)       -->
+    <!-- ===================================================================== -->
+    <section id="transportasi-publik" class="mt-16 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full inline-block mb-2">
+            <i class="fa-solid fa-route mr-1"></i>Google Maps Transit
+          </span>
+          <h2 class="text-2xl font-extrabold text-slate-900">Transportasi Publik Kota Bekasi</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Akses rute komuter, LRT, bus kota, dan terminal utama Kota Bekasi langsung melalui Google Maps Transit.
+          </p>
+        </div>
       </div>
 
-      <!-- 3. PORTAL ADMIN -->
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between group hover:border-purple-300 relative overflow-hidden">
-        <div class="absolute -top-12 -right-12 w-28 h-28 bg-purple-50 rounded-full group-hover:scale-125 transition-transform duration-300 pointer-events-none"></div>
-        <div>
-          <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-2xl mb-5 group-hover:bg-purple-700 group-hover:text-white transition-colors duration-300 shadow-sm">
-            <i class="fa-solid fa-shield-halved"></i>
+      <!-- Perencana Rute Cepat (Google Maps Transit) -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
+        <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center">
+          <i class="fa-solid fa-map-signs text-emerald-600 mr-2"></i>Cek Rute Perjalanan Cepat
+        </h3>
+        <form onsubmit="launchQuickRoute(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Titik Asal (Opsional)</label>
+            <input id="route-origin" type="text" maxlength="120" placeholder="cth: Stasiun Bekasi / Alun-Alun Bekasi"
+              class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
           </div>
-          <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full uppercase tracking-wider border border-purple-200 inline-block mb-2">
-            Highest Privilege
-          </span>
-          <h2 class="text-xl font-bold text-slate-900 mb-2">Portal Admin</h2>
-          <p class="text-xs text-slate-500 leading-relaxed mb-4">
-            Pusat moderasi laporan, penanganan spam, kelola hak akses akun pengguna, serta menangani tiket aduan kendala website.
-          </p>
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-[11px] text-slate-600 space-y-1 mb-6">
-            <div><i class="fa-solid fa-lock mr-1.5 text-purple-600"></i><strong>Login Khusus:</strong> Username <code>admin</code></div>
-            <div><i class="fa-solid fa-crown mr-1.5 text-purple-600"></i><strong>Wewenang:</strong> Moderasi Penuh & Database</div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tujuan Fasilitas</label>
+            <select id="route-dest" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="-6.23616,106.99940">Stasiun KRL Bekasi</option>
+              <option value="-6.25285,106.99065">Stasiun LRT Bekasi Barat</option>
+              <option value="-6.23352,106.99221">Halte TransPatriot GOR Bekasi</option>
+              <option value="-6.25096,107.01175">Terminal Induk Kota Bekasi</option>
+              <option value="-6.22554,106.99890">Summarecon Bekasi</option>
+              <option value="-6.24190,106.99360">Alun-Alun M. Hasibuan</option>
+            </select>
           </div>
-        </div>
-        <a href="admin.html" class="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-3 rounded-xl text-xs text-center flex items-center justify-center space-x-2 transition-all shadow-md shadow-purple-700/20">
-          <span>Masuk ke Portal Admin</span>
-          <i class="fa-solid fa-arrow-right text-[11px]"></i>
-        </a>
+          <div class="flex items-end gap-2">
+            <button type="submit"
+              class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl transition-all">
+              <i class="fa-solid fa-diamond-turn-right mr-1"></i>Rute Maps
+            </button>
+          </div>
+        </form>
+        <p id="route-err" class="hidden text-xs text-red-600 font-semibold mt-2"></p>
       </div>
 
-    </div>
+      <div id="transport-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: PASAR DI KOTA BEKASI (PICTURE, NAME, GOOGLE MAP LOCATION)  -->
+    <!-- ===================================================================== -->
+    <section id="pasar-bekasi" class="mt-16 scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full inline-block mb-2">
+          <i class="fa-solid fa-store mr-1"></i>Pusat Niaga & Pasar Rakyat
+        </span>
+        <h2 class="text-2xl font-extrabold text-slate-900">Pasar di Kota Bekasi</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          Daftar pasar tradisional dan pasar modern di Kota Bekasi lengkap dengan foto, alamat, dan titik lokasi Google Maps.
+        </p>
+      </div>
+      <div id="markets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: TEMPAT IKONIK KOTA BEKASI (PICTURE, NAME, GOOGLE MAP LOC)  -->
+    <!-- ===================================================================== -->
+    <section id="tempat-ikonik" class="mt-16 scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full inline-block mb-2">
+          <i class="fa-solid fa-landmark mr-1"></i>Landmark & Ruang Publik
+        </span>
+        <h2 class="text-2xl font-extrabold text-slate-900">Tempat Ikonik Kota Bekasi</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          Destinasi ikonik, taman kota, stadion, dan ruang terbuka kebanggaan warga Kota Bekasi beserta lokasi Google Maps.
+        </p>
+      </div>
+      <div id="iconic-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
 
     <!-- CLEAN FOOTER / SETUP SHORTCUT -->
     <div class="mt-16 text-center text-xs text-slate-400 border-t border-slate-200/80 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
       <span>&copy; 2026 Sekitarnya Bekasi - Aplikasi Pemetaan Kolaboratif</span>
-      <div class="flex items-center space-x-4">
-        <button onclick="openConfigModal()" class="text-slate-500 hover:text-emerald-700 transition-colors flex items-center">
-          <i class="fa-solid fa-gear mr-1"></i> Pengaturan Supabase
-        </button>
-      </div>
+      
     </div>
 
   </main>
+
+  <!-- MODAL PORTAL LOGIN / SIGN UP PER SUBJEK (MASYARAKAT, PEMDA, ADMIN) -->
+  <div id="modal-auth-portal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+        <div>
+          <span id="portal-modal-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"></span>
+          <h3 id="portal-modal-title" class="font-extrabold text-slate-900 text-lg mt-1">Pilih Portal</h3>
+        </div>
+        <button type="button" onclick="closePortalModal()" class="text-slate-400 hover:text-slate-700 text-xl" aria-label="Tutup modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p id="portal-modal-subtitle" class="text-xs text-slate-500 mb-4"></p>
+      <div id="portal-modal-list" class="space-y-3"></div>
+    </div>
+  </div>
 
   <!-- MODAL PENGATURAN SUPABASE -->
   <div id="modal-config" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
@@ -177,6 +322,369 @@
   </div>
 
   <script>
+    const esc = (v) => (window.SecurityApp ? SecurityApp.escapeHtml(v) : String(v || ''));
+
+    // Placeholder SVG data URI aman jika gambar eksternal gagal dimuat offline
+    function fallbackPlaceImg(label, bgHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="${bgHex}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="26" font-weight="bold">${esc(label)}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // =========================================================================
+    // DATA FASILITAS PUBLIK KOTA BEKASI
+    // =========================================================================
+    const TRANSPORTASI_PUBLIK = [
+      {
+        nama: 'Stasiun KRL Bekasi & Bekasi Timur',
+        operator: 'KAI Commuter – Cikarang Line',
+        rute: 'Cikarang ↔ Bekasi Timur ↔ Bekasi ↔ Jatinegara ↔ Manggarai ↔ Tanah Abang / Kampung Bandan',
+        jadwal: '04.00 – 24.00 WIB · Interval 10–15 menit',
+        alamat: 'Jl. Ir. H. Juanda, Marga Mulya / Duren Jaya, Kota Bekasi',
+        lat: -6.23616,
+        lng: 106.99940,
+        gmapsRoute: 'https://www.google.com/maps/dir/?api=1&destination=-6.23616,106.99940&travelmode=transit',
+        icon: 'fa-train',
+        iconBoxClass: 'bg-red-100 text-red-700',
+        operatorClass: 'text-red-700'
+      },
+      {
+        nama: 'LRT Jabodebek – Stasiun Bekasi Barat & Jatimulya',
+        operator: 'LRT Jabodebek (Lin Bekasi)',
+        rute: 'Jatimulya ↔ Bekasi Barat (Revo Mall) ↔ Cikunir ↔ Halim ↔ Cawang ↔ Dukuh Atas',
+        jadwal: '05.30 – 22.30 WIB · Headway 7–15 menit',
+        alamat: 'Jl. Jenderal Ahmad Yani (Revo Town), Bekasi Selatan',
+        lat: -6.25285,
+        lng: 106.99065,
+        gmapsRoute: 'https://www.google.com/maps/dir/?api=1&destination=-6.25285,106.99065&travelmode=transit',
+        icon: 'fa-train-subway',
+        iconBoxClass: 'bg-indigo-100 text-indigo-700',
+        operatorClass: 'text-indigo-700'
+      },
+      {
+        nama: 'BisKita Trans Bekasi Patriot & TransJakarta (B11/B21)',
+        operator: 'Dishub Kota Bekasi & TransJakarta',
+        rute: 'Summarecon Bekasi – GOR Patriot – Tol Bekasi Barat – Cawang/UKI – Tosari / Vida Bantargebang',
+        jadwal: '05.00 – 21.00 WIB · Koridor Terintegrasi Halte Patriot',
+        alamat: 'Halte GOR Patriot Candrabhaga, Jl. Ahmad Yani, Bekasi Selatan',
+        lat: -6.23352,
+        lng: 106.99221,
+        gmapsRoute: 'https://www.google.com/maps/dir/?api=1&destination=-6.23352,106.99221&travelmode=transit',
+        icon: 'fa-bus',
+        iconBoxClass: 'bg-teal-100 text-teal-700',
+        operatorClass: 'text-teal-700'
+      },
+      {
+        nama: 'Terminal Induk Kota Bekasi',
+        operator: 'Dishub Kota Bekasi (Angkot, TransPatriot, AKAP)',
+        rute: 'Trayek Angkot K01–K12, TransPatriot Koridor 1, Bus Jabodetabek & Antarkota',
+        jadwal: 'Operasional 24 Jam (Bus Kota 05.00 – 21.00 WIB)',
+        alamat: 'Jl. Cut Meutia, Margahayu, Kec. Bekasi Timur, Kota Bekasi',
+        lat: -6.25096,
+        lng: 107.01175,
+        gmapsRoute: 'https://www.google.com/maps/dir/?api=1&destination=-6.25096,107.01175&travelmode=transit',
+        icon: 'fa-bus-simple',
+        iconBoxClass: 'bg-emerald-100 text-emerald-700',
+        operatorClass: 'text-emerald-700'
+      }
+    ];
+
+    const PASAR_BEKASI = [
+      {
+        nama: 'Pasar Baru Bekasi',
+        kategori: 'Pasar Tradisional Utama',
+        alamat: 'Jl. Ir. H. Juanda No. 155, Duren Jaya, Kec. Bekasi Timur',
+        deskripsi: 'Pasar induk tradisional terbesar di pusat Kota Bekasi dengan komoditas pangan segar, sembako, dan pakaian.',
+        foto: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Baru+Bekasi,-6.2389,107.0086',
+        color: '#d97706'
+      },
+      {
+        nama: 'Pasar Proyek Trade Center',
+        kategori: 'Pasar Niaga & Tekstil',
+        alamat: 'Jl. Ir. H. Juanda No. 97, Margahayu, Kec. Bekasi Timur',
+        deskripsi: 'Pusat perdagangan legendaris Kota Bekasi untuk kebutuhan sandang, elektronik, perhiasan, dan kuliner rakyat.',
+        foto: 'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Proyek+Bekasi,-6.2415,107.0029',
+        color: '#b45309'
+      },
+      {
+        nama: 'Pasar Modern Sinpasa Summarecon',
+        kategori: 'Pasar Modern Higienis',
+        alamat: 'Jl. Bulevar Selatan, Marga Mulya, Kec. Bekasi Utara',
+        deskripsi: 'Pasar bersih berkonsep modern dengan lapak basah teratur, sentra kuliner pagi, dan akses parkir luas.',
+        foto: 'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Modern+Sinpasa+Summarecon+Bekasi',
+        color: '#0d9488'
+      },
+      {
+        nama: 'Pasar Kranji Baru',
+        kategori: 'Pasar Rakyat Bekasi Barat',
+        alamat: 'Jl. Pemuda, Kranji, Kec. Bekasi Barat, Kota Bekasi',
+        deskripsi: 'Pasar strategis dekat Stasiun Kranji yang melayani kebutuhan harian warga wilayah Bekasi Barat dan sekitarnya.',
+        foto: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Kranji+Baru+Bekasi',
+        color: '#ca8a04'
+      },
+      {
+        nama: 'Pasar Pondok Gede',
+        kategori: 'Pasar Kecamatan Pondokgede',
+        alamat: 'Jl. Raya Pondok Gede, Jatiwaringin, Kec. Pondokgede',
+        deskripsi: 'Sentra belanja harian wilayah selatan-barat Kota Bekasi yang terintegrasi dengan angkutan kota dan pertokoan.',
+        foto: 'https://images.unsplash.com/photo-1533900298318-6b8da08a523e?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Pondok+Gede+Bekasi',
+        color: '#ea580c'
+      },
+      {
+        nama: 'Pasar Segar Kota Harapan Indah',
+        kategori: 'Pasar Modern & Kuliner',
+        alamat: 'Jl. Harapan Indah Boulevard, Kec. Medan Satria',
+        deskripsi: 'Kawasan pasar segar modern dan pusat kuliner malam populer bagi warga Bekasi Utara dan Medan Satria.',
+        foto: 'https://images.unsplash.com/photo-1506617420156-8e4536971650?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Pasar+Segar+Harapan+Indah+Bekasi',
+        color: '#16a34a'
+      }
+    ];
+
+    const TEMPAT_IKONIK = [
+      {
+        nama: 'Alun-Alun M. Hasibuan & Masjid Agung Al-Barkah',
+        kategori: 'Ikon Pusat Kota',
+        alamat: 'Jl. Pramuka No. 59, Margajaya, Kec. Bekasi Selatan',
+        deskripsi: 'Alun-alun kebanggaan Kota Bekasi yang bersebelahan langsung dengan Masjid Agung bersejarah Al-Barkah.',
+        foto: 'https://images.unsplash.com/photo-1564769625905-50e93615e769?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Alun+Alun+M+Hasibuan+Kota+Bekasi',
+        color: '#0284c7'
+      },
+      {
+        nama: 'Stadion Patriot Candrabhaga & Hutan Kota',
+        kategori: 'Arena Olahraga & RTH',
+        alamat: 'Jl. Jenderal Ahmad Yani No. 2, Kayuringin Jaya, Bekasi Selatan',
+        deskripsi: 'Stadion megah berstandar internasional sekaligus kawasan Hutan Kota Bekasi untuk olahraga dan rekreasi warga.',
+        foto: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Stadion+Patriot+Candrabhaga+Bekasi',
+        color: '#16a34a'
+      },
+      {
+        nama: 'Flyover & Bundaran Summarecon Bekasi',
+        kategori: 'Landmark Arsitektur Modern',
+        alamat: 'Jl. Boulevard Ahmad Yani, Marga Mulya, Bekasi Utara',
+        deskripsi: 'Jembatan layang KH. Noer Ali dan landmark Piramida Terbalik yang menjadi simbol modernisasi Kota Bekasi.',
+        foto: 'https://imgs.search.brave.com/NUJ0_Oi5RbC8vVZ1ujgI7qVUAFc5isVFt7JkE41uIOo/rs:fit:1920:0:0:0/g:ce/aHR0cHM6Ly9jbXMu/bWFsa2VsYXBhZ2Fk/aW5nLmNvbS9pbWFn/ZXMvY29tcGFueS9z/bWItaW1hZ2UtMS5q/cGcw=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Summarecon+Mall+Bekasi',
+        color: '#4f46e5'
+      },
+      {
+        nama: 'Situ Rawa Gede Bojong Menteng',
+        kategori: 'Ekowisata Air Warga',
+        alamat: 'Jl. Raya Bojong Menteng, Kec. Rawalumbu, Kota Bekasi',
+        deskripsi: 'Danau wisata revitalisasi warga di Rawalumbu dengan taman tepi air, perahu wisata, dan spot kuliner lokal.',
+        foto: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Situ+Rawa+Gede+Bekasi',
+        color: '#0d9488'
+      },
+      {
+        nama: 'Curug Parigi Bekasi',
+        kategori: 'Wisata Alam Sungai Cileungsi',
+        alamat: 'Jl. Pangkalan 5, Cikiwul, Kec. Bantargebang, Kota Bekasi',
+        deskripsi: 'Air terjun alami unik dengan bentangan batuan selebar sungai yang kerap dijuluki Niagara Mini Kota Bekasi.',
+        foto: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Curug+Parigi+Bekasi',
+        color: '#0891b2'
+      },
+      {
+        nama: 'Kawasan Kalimalang & Grand Metropolitan',
+        kategori: 'Koridor Komersial & Waterfront',
+        alamat: 'Jl. KH. Noer Ali, Pekayon Jaya, Kec. Bekasi Selatan',
+        deskripsi: 'Koridor utama penghubung Jakarta–Bekasi dengan pusat belanja modern, jalur sepeda, dan penataan tepi Kalimalang.',
+        foto: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&auto=format&fit=crop&q=80',
+        gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Grand+Metropolitan+Bekasi',
+        color: '#7c3aed'
+      }
+    ];
+
+    function renderTransportasi() {
+      const grid = document.getElementById('transport-grid');
+      grid.innerHTML = TRANSPORTASI_PUBLIK.map((t) => `
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition-all p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-2xl ${t.iconBoxClass} flex items-center justify-center text-lg flex-shrink-0">
+                  <i class="fa-solid ${t.icon}"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${esc(t.nama)}</h3>
+                  <p class="text-[11px] font-semibold ${t.operatorClass}">${esc(t.operator)}</p>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-2 text-xs text-slate-600 bg-slate-50 rounded-2xl p-3.5 border border-slate-100 mb-4">
+              <p><i class="fa-solid fa-route mr-1.5 text-emerald-600"></i><strong>Rute:</strong> ${esc(t.rute)}</p>
+              <p><i class="fa-regular fa-clock mr-1.5 text-emerald-600"></i><strong>Jadwal:</strong> ${esc(t.jadwal)}</p>
+              <p><i class="fa-solid fa-location-dot mr-1.5 text-emerald-600"></i><strong>Lokasi:</strong> ${esc(t.alamat)}</p>
+            </div>
+          </div>
+          <div>
+            <a href="${esc(t.gmapsRoute)}" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center justify-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition-all w-full">
+              <i class="fa-solid fa-map-location-dot"></i><span>Rute Google Maps</span>
+            </a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPlaceGrid(containerId, items, badgeClass) {
+      const grid = document.getElementById(containerId);
+      grid.innerHTML = items.map((item) => {
+        const fb = fallbackPlaceImg(item.nama, item.color || '#0f766e');
+        return `
+        <article class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="relative h-44 overflow-hidden bg-slate-200">
+              <img src="${esc(item.foto)}" alt="${esc(item.nama)}"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                onerror="this.onerror=null;this.src='${fb}'">
+              <span class="absolute top-3 left-3 text-[10px] font-bold px-2.5 py-1 rounded-full border backdrop-blur-xs ${badgeClass}">
+                ${esc(item.kategori)}
+              </span>
+            </div>
+            <div class="p-5">
+              <h3 class="font-bold text-slate-900 text-base leading-snug mb-1.5">${esc(item.nama)}</h3>
+              <p class="text-[11px] text-slate-500 mb-2.5 flex items-start">
+                <i class="fa-solid fa-location-dot text-red-500 mr-1.5 mt-0.5 flex-shrink-0"></i>
+                <span>${esc(item.alamat)}</span>
+              </p>
+              <p class="text-xs text-slate-600 leading-relaxed">${esc(item.deskripsi)}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            <a href="${esc(item.gmapsUrl)}" target="_blank" rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center space-x-2 bg-slate-900 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors">
+              <i class="fa-solid fa-map-pin text-red-400"></i>
+              <span>Buka Lokasi di Google Maps</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function launchQuickRoute(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('route-err');
+      errEl.classList.add('hidden');
+      const originRaw = document.getElementById('route-origin').value;
+      const dest = document.getElementById('route-dest').value;
+
+      if (originRaw.trim() && window.SecurityApp) {
+        const check = SecurityApp.validateTextInput(originRaw, 'Titik Asal', { required: false, maxLength: 120 });
+        if (!check.valid) {
+          errEl.textContent = check.error;
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      const params = new URLSearchParams({
+        api: '1',
+        destination: dest,
+        travelmode: 'transit'
+      });
+      if (originRaw.trim()) {
+        params.set('origin', originRaw.trim() + ', Kota Bekasi');
+      }
+      window.open('https://www.google.com/maps/dir/?' + params.toString(), '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================================================
+    // PORTAL MODAL FOR NAVBAR (LOGIN & SIGN UP PER SUBJEK)
+    // =========================================================================
+    const PORTAL_SUBJECTS = [
+      {
+        role: 'masyarakat',
+        title: 'Portal Masyarakat',
+        loginDesc: 'Masuk sebagai warga dengan username atau email untuk melaporkan fasilitas umum.',
+        signupDesc: 'Daftar akun warga baru Kota Bekasi untuk menyampaikan aspirasi & memantau tindak lanjut.',
+        loginHref: 'masyarakat.html?tab=login',
+        signupHref: 'masyarakat.html?tab=signup',
+        icon: 'fa-users',
+        cardHover: 'hover:border-blue-400 hover:bg-blue-50/50',
+        iconBox: 'bg-blue-100 text-blue-700 group-hover:bg-blue-600 group-hover:text-white',
+        badgeClass: 'text-blue-700 bg-blue-100 group-hover:bg-blue-600 group-hover:text-white'
+      },
+      {
+        role: 'pemda',
+        title: 'Portal Pemda (OPD)',
+        loginDesc: 'Masuk sebagai petugas dinas (username OPD) untuk menindaklanjuti laporan warga.',
+        signupDesc: 'Daftarkan unit OPD / Dinas Pemerintah Kota Bekasi (memerlukan verifikasi admin).',
+        loginHref: 'pemda.html?tab=login',
+        signupHref: 'pemda.html?tab=signup',
+        icon: 'fa-building-columns',
+        cardHover: 'hover:border-teal-400 hover:bg-teal-50/50',
+        iconBox: 'bg-teal-100 text-teal-700 group-hover:bg-teal-600 group-hover:text-white',
+        badgeClass: 'text-teal-700 bg-teal-100 group-hover:bg-teal-600 group-hover:text-white'
+      },
+      {
+        role: 'admin',
+        title: 'Portal Admin',
+        loginDesc: 'Masuk ke Control Center Super Admin untuk moderasi laporan, pengguna, & tiket sistem.',
+        signupDesc: 'Akses kebijakan & pendaftaran Admin (terbatas oleh otorisasi Super Admin).',
+        loginHref: 'admin.html?tab=login',
+        signupHref: 'admin.html?tab=signup',
+        icon: 'fa-shield-halved',
+        cardHover: 'hover:border-purple-400 hover:bg-purple-50/50',
+        iconBox: 'bg-purple-100 text-purple-700 group-hover:bg-purple-700 group-hover:text-white',
+        badgeClass: 'text-purple-700 bg-purple-100 group-hover:bg-purple-700 group-hover:text-white'
+      }
+    ];
+
+    function openPortalModal(mode) {
+      const isSignup = mode === 'signup';
+      const badge = document.getElementById('portal-modal-badge');
+      const title = document.getElementById('portal-modal-title');
+      const subtitle = document.getElementById('portal-modal-subtitle');
+      const list = document.getElementById('portal-modal-list');
+
+      badge.textContent = isSignup ? 'Registrasi / Sign Up' : 'Autentikasi / Login';
+      badge.className = `text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${isSignup ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}`;
+      title.textContent = isSignup ? 'Pilih Portal Sign Up Subjek' : 'Pilih Portal Login Subjek';
+      subtitle.textContent = isSignup
+        ? 'Pilih peran Anda untuk membuka halaman pendaftaran (Sign Up) yang sesuai:'
+        : 'Pilih peran Anda untuk membuka halaman masuk (Login) yang sesuai:';
+
+      list.innerHTML = PORTAL_SUBJECTS.map((s) => {
+        const href = isSignup ? s.signupHref : s.loginHref;
+        const desc = isSignup ? s.signupDesc : s.loginDesc;
+        const actionLabel = isSignup ? 'Buka Sign Up' : 'Buka Login';
+        return `
+        <a href="${esc(href)}"
+          class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-slate-200 ${s.cardHover} transition-all group">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-11 h-11 rounded-xl ${s.iconBox} flex items-center justify-center text-lg flex-shrink-0 transition-colors">
+              <i class="fa-solid ${s.icon}"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">${esc(s.title)}</h4>
+              <p class="text-[11px] text-slate-500 leading-snug mt-0.5">${esc(desc)}</p>
+            </div>
+          </div>
+          <span class="flex-shrink-0 text-xs font-bold ${s.badgeClass} px-3 py-1.5 rounded-xl transition-colors">
+            ${actionLabel} <i class="fa-solid fa-arrow-right ml-1"></i>
+          </span>
+        </a>`;
+      }).join('');
+
+      document.getElementById('modal-auth-portal').classList.remove('hidden');
+    }
+
+    function closePortalModal() {
+      document.getElementById('modal-auth-portal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // CONFIG MODAL
+    // =========================================================================
     function openConfigModal() {
       const creds = AuthApp.getCredentials();
       if (creds) {
@@ -192,11 +700,35 @@
       e.preventDefault();
       const url = document.getElementById('cfg-url').value.trim();
       const key = document.getElementById('cfg-key').value.trim();
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url)) {
+        alert('URL Supabase harus menggunakan HTTPS dan domain *.supabase.co yang valid.');
+        return;
+      }
       localStorage.setItem('supabase_url', url);
       localStorage.setItem('supabase_anon_key', key);
       alert('Pengaturan Supabase tersimpan!');
       closeConfigModal();
     }
+
+    // Close modals on backdrop click or Escape
+    document.getElementById('modal-auth-portal').addEventListener('click', function (e) {
+      if (e.target === this) closePortalModal();
+    });
+    document.getElementById('modal-config').addEventListener('click', function (e) {
+      if (e.target === this) closeConfigModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closePortalModal();
+        closeConfigModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderTransportasi();
+      renderPlaceGrid('markets-grid', PASAR_BEKASI, 'bg-amber-50/90 text-amber-800 border-amber-200');
+      renderPlaceGrid('iconic-grid', TEMPAT_IKONIK, 'bg-blue-50/90 text-blue-800 border-blue-200');
+    });
   </script>
 </body>
 </html>
