@@ -169,11 +169,6 @@
         </form>
 
       </div>
-
-      <div class="mt-4 bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs text-blue-800">
-        <p class="font-semibold mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>Keamanan Akun Warga</p>
-        <p>Seluruh password di-hash dengan PBKDF2-SHA256. Gunakan tab <strong>Daftar</strong> jika belum memiliki akun warga.</p>
-      </div>
     </div>
   </main>
 </div>
@@ -568,7 +563,7 @@
       </div>` : '';
 
     const lapId = Number(lap.laporan_id);
-    const comments = DBService.getKomentar(lapId);
+    const comments = Array.isArray(lap.komentar) ? lap.komentar : [];
     const commentsHtml = showUser ? `
       <div class="mt-4 border-t border-slate-100 pt-3 space-y-2">
         <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider"><i class="fa-solid fa-comment-dots mr-1"></i>Komentar Warga (${comments.length})</p>
@@ -627,7 +622,7 @@
   async function loadMyLaporan(user) {
     const list = $('my-laporan-list');
     try {
-      const data = await DBService.getLaporan({ user_id: user.user_id, is_spam: false });
+      const data = await DBService.getLaporan({ mine_only: true, is_spam: false });
       if (!data || data.length === 0) {
         list.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">
           <i class="fa-solid fa-inbox text-4xl mb-3 block opacity-50"></i>
@@ -640,7 +635,7 @@
         list.innerHTML = data.map(l => renderLaporanCard(l)).join('');
       }
     } catch (err) {
-      list.innerHTML = `<div class="text-center py-8 text-red-500 text-sm">Gagal memuat data.</div>`;
+      list.innerHTML = `<div class="text-center py-8 text-red-500 text-sm">${esc(err.message || 'Gagal memuat data.')}</div>`;
     }
   }
 
@@ -656,7 +651,7 @@
         list.innerHTML = data.map(l => renderLaporanCard(l, true)).join('');
       }
     } catch (err) {
-      list.innerHTML = `<div class="text-center py-8 text-red-500 text-sm">Gagal memuat forum.</div>`;
+      list.innerHTML = `<div class="text-center py-8 text-red-500 text-sm">${esc(err.message || 'Gagal memuat forum.')}</div>`;
     }
   }
 
@@ -747,15 +742,17 @@
   /* ================================================================
    * INIT
    * ================================================================ */
-  window.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get('tab');
     if (tab === 'signup' || tab === 'login') {
       switchTab(tab);
     }
-    const session = AuthApp.getSession();
-    if (session && session.role === 'masyarakat') {
-      showDashboard(session);
+    const check = await AuthApp.verifySession('masyarakat');
+    if (check.valid && check.user) {
+      showDashboard(check.user);
+    } else if (check.networkError) {
+      showMsg('auth-msg', check.error, 'error');
     }
   });
 </script>

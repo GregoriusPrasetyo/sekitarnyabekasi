@@ -150,10 +150,6 @@
         </form>
       </div>
 
-      <div class="mt-4 bg-teal-50 border border-teal-200 rounded-2xl p-4 text-xs text-teal-800">
-        <p class="font-semibold mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>Keamanan Akun OPD</p>
-        <p>Seluruh kata sandi OPD dienkripsi menggunakan PBKDF2-SHA256. Gunakan tab <strong>Daftarkan OPD</strong> untuk mendaftarkan unit dinas baru.</p>
-      </div>
     </div>
   </main>
 </div>
@@ -397,8 +393,15 @@
       password: $('su-password').value
     });
     if (result.success) {
-      showMsg('auth-msg', 'Akun OPD berhasil dibuat! Memuat workspace...', 'success');
-      setTimeout(() => showDashboard(result.user), 1000);
+      if (result.requires_verification) {
+        showMsg('auth-msg', result.message || 'Pendaftaran OPD berhasil! Akun menunggu verifikasi & persetujuan Admin sebelum dapat login.', 'success');
+        $('form-signup').reset();
+        checkPwRules('');
+        setTimeout(() => switchTab('login'), 2600);
+      } else {
+        showMsg('auth-msg', 'Akun OPD berhasil dibuat! Memuat workspace...', 'success');
+        setTimeout(() => showDashboard(result.user), 1000);
+      }
     } else {
       showMsg('auth-msg', result.error, 'error');
     }
@@ -570,14 +573,18 @@
   }
 
   /* INIT */
-  window.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get('tab');
     if (tab === 'signup' || tab === 'login') {
       switchTab(tab);
     }
-    const session = AuthApp.getSession();
-    if (session && session.role === 'pemda') showDashboard(session);
+    const check = await AuthApp.verifySession('pemda');
+    if (check.valid && check.user) {
+      showDashboard(check.user);
+    } else if (check.networkError) {
+      showMsg('auth-msg', check.error, 'error');
+    }
   });
 
   $('modal-backdrop').addEventListener('click', function(e) {

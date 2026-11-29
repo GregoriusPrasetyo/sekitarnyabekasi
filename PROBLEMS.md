@@ -2,6 +2,16 @@
 
 Dokumen ini merangkum seluruh bug fungsional, celah keamanan, inkonsistensi skema/UI, dan error yang ditemukan pada seluruh berkas program **Sekitarnya Bekasi** berdasarkan inspeksi kode sumber dan pengujian langsung.
 
+> [!NOTE]
+> **Update Perbaikan Critical (Terintegrasi Penuh dengan Supabase, Tanpa Database Lokal):**
+> Seluruh 4 temuan **CRITICAL (`CRIT-01` s.d. `CRIT-04`)** telah diperbaiki bersama sejumlah temuan terkait (`HIGH-01` bagian fallback lokal, `HIGH-02`, `HIGH-03`, `HIGH-05`, `MED-01`, `MED-05` refresh `all-reports`, dan `LOW-01`):
+> - **RLS Ketat & RPC Server-Side ([`Database/supabase_schema.sql`](Database/supabase_schema.sql))**: Policy `Allow public all access` dihapus. Tabel `users`, `user_sessions`, `laporan_masalah`, `tindak_lanjut`, `komentar_laporan`, `notifikasi`, `validasi_ai`, dan `laporan_sistem` dikunci lewat RLS dan hanya diakses/dimutasi melalui fungsi RPC `SECURITY DEFINER`.
+> - **Anti-Pemalsuan Sesi `localStorage` ([`auth.js`](auth.js), [`db.js`](db.js))**: Objek sesi JSON & `setSession()` dihapus; klien hanya menyimpan token acak 64-hex yang diverifikasi ulang ke tabel `user_sessions` melalui `rpc_get_session` dan divalidasi di setiap RPC PostgreSQL (`_resolve_session`).
+> - **Registrasi Pemda Wajib Verifikasi Admin ([`pemda.html`](pemda.html), [`admin.html`](admin.html), [`Database/supabase_schema.sql`](Database/supabase_schema.sql))**: Akun `pemda` baru berstatus `menunggu_verifikasi` tanpa sesi login hingga disetujui/ditolak oleh Admin lewat menu Manajemen Pengguna (`rpc_admin_verify_user`).
+> - **100% Supabase Cloud Tanpa Database Lokal ([`auth.js`](auth.js), [`db.js`](db.js))**: Seluruh mock `localStorage` (`sb_mock_*`, `defaultAccounts`) dan fallback autentikasi lokal dihapus; kegagalan koneksi/query Supabase langsung mengembalikan pesan error eksplisit.
+>
+> **Catatan Deploy:** Jalankan ulang [`Database/supabase_schema.sql`](Database/supabase_schema.sql) di **Supabase Dashboard → SQL Editor** agar tabel `user_sessions`, `komentar_laporan`, kolom `status_akun`, policy RLS baru, seed data, dan fungsi RPC tersedia.
+
 ---
 
 ## Ringkasan Temuan

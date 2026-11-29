@@ -8,10 +8,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../supabase-config.js"></script>
-  <script src="../security.js"></script>
-  <script src="../auth.js"></script>
-  <script src="../db.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="security.js"></script>
+  <script src="auth.js"></script>
+  <script src="db.js"></script>
   <script>
     tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } }
   </script>
@@ -30,7 +30,7 @@
   <main class="flex-1 flex items-start justify-center px-4 pb-12">
     <div class="w-full max-w-sm fade-in">
 
-      <a href="../index.html" class="inline-flex items-center space-x-1.5 text-xs text-slate-400 hover:text-purple-400 mb-8 transition-colors">
+      <a href="index.html" class="inline-flex items-center space-x-1.5 text-xs text-slate-400 hover:text-purple-400 mb-8 transition-colors">
         <i class="fa-solid fa-arrow-left"></i><span>Kembali ke Gateway</span>
       </a>
 
@@ -107,8 +107,8 @@
         </div>
       </div>
       <div class="flex items-center space-x-3">
-        <span class="text-xs text-slate-400 hidden sm:block">admin@sekitarnyabekasi.go.id</span>
-        <button onclick="AuthApp.logout('../index.html')"
+        <span id="admin-email-label" class="text-xs text-slate-400 hidden sm:block">-</span>
+        <button onclick="AuthApp.logout('index.html')"
           class="flex items-center space-x-1.5 text-xs text-red-400 hover:text-red-200 bg-red-900/30 hover:bg-red-900/50 border border-red-800 px-3 py-1.5 rounded-lg transition-colors font-semibold">
           <i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span>
         </button>
@@ -165,12 +165,14 @@
                 <th class="text-left px-5 py-3">Pengguna</th>
                 <th class="text-left px-5 py-3">Email</th>
                 <th class="text-left px-5 py-3">Role</th>
+                <th class="text-left px-5 py-3">Status</th>
                 <th class="text-left px-5 py-3">Domisili</th>
                 <th class="text-left px-5 py-3">Bergabung</th>
+                <th class="text-right px-5 py-3">Aksi Verifikasi</th>
               </tr>
             </thead>
             <tbody id="users-tbody">
-              <tr><td colspan="5" class="text-center py-8 text-slate-400 text-xs"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat data...</td></tr>
+              <tr><td colspan="7" class="text-center py-8 text-slate-400 text-xs"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Memuat data...</td></tr>
             </tbody>
           </table>
         </div>
@@ -255,6 +257,7 @@
 <script>
   const laporanById = new Map();
   const tiketById = new Map();
+  const userById = new Map();
 
   function $(id) { return document.getElementById(id); }
 
@@ -293,6 +296,7 @@
   async function showDashboard(user) {
     $('screen-auth').classList.add('hidden');
     $('screen-dashboard').classList.remove('hidden');
+    $('admin-email-label').textContent = (user && user.email) ? user.email : 'admin@sekitarnyabekasi.go.id';
     document.body.classList.remove('bg-slate-900', 'text-slate-100');
     document.body.classList.add('bg-slate-50', 'text-slate-800');
     loadStats();
@@ -431,29 +435,99 @@
     }).join('');
   }
 
+  function accountStatusBadge(st) {
+    const map = {
+      aktif: 'bg-green-100 text-green-800 border-green-200',
+      menunggu_verifikasi: 'bg-amber-100 text-amber-800 border-amber-300',
+      ditolak: 'bg-red-100 text-red-800 border-red-200',
+      nonaktif: 'bg-slate-100 text-slate-700 border-slate-300'
+    };
+    const labels = {
+      aktif: 'Aktif',
+      menunggu_verifikasi: 'Menunggu Verifikasi',
+      ditolak: 'Ditolak',
+      nonaktif: 'Nonaktif'
+    };
+    const key = st || 'aktif';
+    return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${map[key] || map.nonaktif}">${esc(labels[key] || key)}</span>`;
+  }
+
   /* USERS */
   async function loadUsers() {
     const tbody = $('users-tbody');
     try {
       const data = await DBService.getUsers();
       if (!data || data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-400 text-xs">Tidak ada pengguna.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400 text-xs">Tidak ada pengguna.</td></tr>`;
         return;
       }
-      tbody.innerHTML = data.map(u => `
-        <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+      const me = AuthApp.getSession();
+      tbody.innerHTML = data.map(u => {
+        const uid = Number(u.user_id);
+        userById.set(uid, u);
+        const st = u.status_akun || 'aktif';
+        const isSelf = me && Number(me.user_id) === uid;
+        let actionsHtml = '<span class="text-[11px] text-slate-400">Akun Anda</span>';
+        if (!isSelf && u.role !== 'admin') {
+          if (st === 'menunggu_verifikasi') {
+            actionsHtml = `
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="confirmVerifyUser(${uid}, 'aktif')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition-all">Setujui OPD</button>
+                <button onclick="confirmVerifyUser(${uid}, 'ditolak')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 border border-red-300 transition-all">Tolak</button>
+              </div>`;
+          } else if (st === 'aktif') {
+            actionsHtml = `<button onclick="confirmVerifyUser(${uid}, 'nonaktif')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-700 hover:text-red-800 border border-slate-300 transition-all">Nonaktifkan</button>`;
+          } else {
+            actionsHtml = `<button onclick="confirmVerifyUser(${uid}, 'aktif')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-green-100 hover:bg-green-200 text-green-800 border border-green-300 transition-all">Aktifkan</button>`;
+          }
+        }
+        return `
+        <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors ${st === 'menunggu_verifikasi' ? 'bg-amber-50/40' : ''}">
           <td class="px-5 py-3">
             <div class="font-semibold text-sm text-slate-900">${esc(u.nama || u.username)}</div>
             <div class="text-xs text-slate-400">@${esc(u.username)}</div>
           </td>
           <td class="px-5 py-3 text-xs text-slate-600">${esc(u.email || '-')}</td>
           <td class="px-5 py-3">${roleBadge(u.role)}</td>
+          <td class="px-5 py-3">${accountStatusBadge(st)}</td>
           <td class="px-5 py-3 text-xs text-slate-600">${esc(u.domisili || '-')}</td>
           <td class="px-5 py-3 text-xs text-slate-400">${u.created_at ? esc(new Date(u.created_at).toLocaleDateString('id-ID')) : '-'}</td>
-        </tr>`).join('');
+          <td class="px-5 py-3 text-right">${actionsHtml}</td>
+        </tr>`;
+      }).join('');
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-red-500 text-xs">Gagal memuat data pengguna.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-red-500 text-xs">${esc(err.message || 'Gagal memuat data pengguna.')}</td></tr>`;
     }
+  }
+
+  function confirmVerifyUser(uid, newStatus) {
+    const u = userById.get(Number(uid));
+    const label = u ? (u.nama || u.username) : ('#' + uid);
+    const titleMap = {
+      aktif: 'Setujui / Aktifkan Akun?',
+      ditolak: 'Tolak Pendaftaran OPD?',
+      nonaktif: 'Nonaktifkan Akun?'
+    };
+    const descMap = {
+      aktif: `Akun "${label}" akan diaktifkan dan diizinkan login ke sistem.`,
+      ditolak: `Pendaftaran OPD "${label}" akan ditolak.`,
+      nonaktif: `Akun "${label}" akan dinonaktifkan dan sesi loginnya dicabut.`
+    };
+    showConfirm(
+      newStatus === 'aktif' ? '✅' : '⛔',
+      titleMap[newStatus] || 'Ubah Status Akun?',
+      descMap[newStatus] || '',
+      newStatus === 'aktif' ? 'Ya, Aktifkan' : 'Ya, Lanjutkan',
+      newStatus === 'aktif' ? 'bg-teal-600 hover:bg-teal-500' : 'bg-red-600 hover:bg-red-500',
+      async () => {
+        const res = await DBService.verifyUser(uid, newStatus);
+        if (!res.success) {
+          alert(res.error || 'Gagal memperbarui status pengguna.');
+          return;
+        }
+        loadUsers();
+      }
+    );
   }
 
   /* TICKETS */
@@ -560,8 +634,10 @@
       currentSpam ? 'Ya, Pulihkan' : 'Ya, Tandai Spam',
       currentSpam ? 'bg-green-600 hover:bg-green-500' : 'bg-red-600 hover:bg-red-500',
       async () => {
-        await DBService.toggleSpam(id, currentSpam);
+        const res = await DBService.toggleSpam(id, currentSpam);
+        if (!res.success) { alert(res.error || 'Gagal mengubah status spam.'); return; }
         loadModeration('all');
+        loadAllReports();
         loadStats();
       }
     );
@@ -577,8 +653,10 @@
       'Ya, Hapus Permanen',
       'bg-red-600 hover:bg-red-500',
       async () => {
-        await DBService.deleteLaporan(id);
+        const res = await DBService.deleteLaporan(id);
+        if (!res.success) { alert(res.error || 'Gagal menghapus laporan.'); return; }
         loadModeration('all');
+        loadAllReports();
         loadStats();
       }
     );
@@ -610,14 +688,21 @@
   }
 
   /* INIT */
-  window.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('tab') === 'signup') {
       const notice = $('signup-notice');
       if (notice) notice.classList.remove('hidden');
     }
-    const session = AuthApp.getSession();
-    if (session && session.role === 'admin') showDashboard(session);
+    const check = await AuthApp.verifySession('admin');
+    if (check.valid && check.user) {
+      showDashboard(check.user);
+    } else if (check.networkError) {
+      const msg = $('auth-msg');
+      msg.textContent = check.error;
+      msg.className = 'mb-4 px-4 py-3 rounded-xl text-xs font-semibold bg-red-900/40 text-red-300 border border-red-800';
+      msg.classList.remove('hidden');
+    }
   });
 </script>
 </body>
