@@ -50,15 +50,8 @@
 
       <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8">
 
-        <div class="flex border-b border-slate-200 mb-6 text-sm">
-          <button id="tab-login" onclick="switchTab('login')"
-            class="flex-1 pb-3 text-center transition-colors tab-active">
-            <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Masuk
-          </button>
-          <button id="tab-signup" onclick="switchTab('signup')"
-            class="flex-1 pb-3 text-center text-slate-500 transition-colors">
-            <i class="fa-solid fa-user-plus mr-1.5"></i>Daftarkan OPD
-          </button>
+        <div id="signup-notice" class="hidden mb-4 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
+          <i class="fa-solid fa-shield-halved mr-1"></i><strong>Pendaftaran OPD Dikelola Admin:</strong> Akun dinas/OPD tidak dibuka untuk pendaftaran mandiri. Silakan masuk dengan akun OPD resmi atau hubungi Administrator.
         </div>
 
         <div id="auth-msg" class="hidden mb-4 px-4 py-3 rounded-xl text-xs font-semibold"></div>
@@ -93,60 +86,6 @@
           <button type="submit"
             class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl text-sm transition-all shadow-md shadow-teal-600/20 flex items-center justify-center space-x-2">
             <i class="fa-solid fa-right-to-bracket"></i><span>Masuk ke Dashboard OPD</span>
-          </button>
-        </form>
-
-        <!-- SIGNUP FORM -->
-        <form id="form-signup" onsubmit="doSignup(event)" class="space-y-4 hidden">
-          <div class="bg-orange-50 border border-orange-200 rounded-xl p-3 text-xs text-orange-800">
-            <i class="fa-solid fa-triangle-exclamation mr-1"></i>Pendaftaran OPD baru memerlukan verifikasi admin. Pastikan data lembaga benar.
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Username OPD <span class="text-red-500">*</span></label>
-            <div class="relative">
-              <i class="fa-solid fa-at absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input id="su-username" type="text" required placeholder="cth: disbima_bekasi"
-                class="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500">
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Dinas / OPD <span class="text-red-500">*</span></label>
-            <div class="relative">
-              <i class="fa-solid fa-building-columns absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input id="su-nama" type="text" required placeholder="cth: Dinas Bina Marga & SDA Kota Bekasi"
-                class="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500">
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Email Dinas <span class="text-red-500">*</span></label>
-            <div class="relative">
-              <i class="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input id="su-email" type="email" required placeholder="dinas@bekasikota.go.id"
-                class="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500">
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Password <span class="text-red-500">*</span></label>
-            <div class="relative">
-              <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input id="su-password" type="password" required placeholder="••••••••"
-                oninput="checkPwRules(this.value)"
-                class="w-full pl-9 pr-10 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <button type="button" onclick="togglePw('su-password', this)"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs">
-                <i class="fa-solid fa-eye"></i>
-              </button>
-            </div>
-            <div class="mt-2 bg-slate-50 rounded-lg p-3 grid grid-cols-2 gap-1 text-[11px]">
-              <span id="rule-len" class="pw-rule fail"><i class="fa-solid fa-circle mr-1"></i>Min. 8 karakter</span>
-              <span id="rule-lower" class="pw-rule fail"><i class="fa-solid fa-circle mr-1"></i>Huruf kecil (a-z)</span>
-              <span id="rule-upper" class="pw-rule fail"><i class="fa-solid fa-circle mr-1"></i>Huruf besar (A-Z)</span>
-              <span id="rule-sym" class="pw-rule fail"><i class="fa-solid fa-circle mr-1"></i>Simbol (!@#$...)</span>
-            </div>
-          </div>
-          <button type="submit"
-            class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl text-sm transition-all shadow-md shadow-teal-600/20 flex items-center justify-center space-x-2">
-            <i class="fa-solid fa-user-plus"></i><span>Daftarkan Akun OPD</span>
           </button>
         </form>
       </div>
@@ -336,24 +275,6 @@
     else { inp.type = 'password'; btn.innerHTML = '<i class="fa-solid fa-eye"></i>'; }
   }
 
-  function switchTab(tab) {
-    $('form-login').classList.toggle('hidden', tab !== 'login');
-    $('form-signup').classList.toggle('hidden', tab !== 'signup');
-    $('tab-login').classList.toggle('tab-active', tab === 'login');
-    $('tab-login').classList.toggle('text-slate-500', tab !== 'login');
-    $('tab-signup').classList.toggle('tab-active', tab === 'signup');
-    $('tab-signup').classList.toggle('text-slate-500', tab !== 'signup');
-    $('auth-msg').classList.add('hidden');
-  }
-
-  function checkPwRules(val) {
-    function set(id, ok) { $(id).className = 'pw-rule ' + (ok ? 'ok' : 'fail'); }
-    set('rule-len', val.length >= 8);
-    set('rule-lower', /[a-z]/.test(val));
-    set('rule-upper', /[A-Z]/.test(val));
-    set('rule-sym', /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]/.test(val));
-  }
-
   async function handleTlFileUpload(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) { clearTlFile(); return; }
@@ -383,29 +304,6 @@
     const result = await AuthApp.login('pemda', $('login-username').value, $('login-password').value);
     if (result.success) showDashboard(result.user);
     else showMsg('auth-msg', result.error, 'error');
-  }
-
-  async function doSignup(e) {
-    e.preventDefault();
-    const result = await AuthApp.signUp('pemda', {
-      username: $('su-username').value,
-      nama: $('su-nama').value,
-      email: $('su-email').value,
-      password: $('su-password').value
-    });
-    if (result.success) {
-      if (result.requires_verification) {
-        showMsg('auth-msg', result.message || 'Pendaftaran OPD berhasil! Akun menunggu verifikasi & persetujuan Admin sebelum dapat login.', 'success');
-        $('form-signup').reset();
-        checkPwRules('');
-        setTimeout(() => switchTab('login'), 2600);
-      } else {
-        showMsg('auth-msg', 'Akun OPD berhasil dibuat! Memuat workspace...', 'success');
-        setTimeout(() => showDashboard(result.user), 1000);
-      }
-    } else {
-      showMsg('auth-msg', result.error, 'error');
-    }
   }
 
   /* DASHBOARD */
@@ -576,9 +474,9 @@
   /* INIT */
   window.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
-    const tab = params.get('tab');
-    if (tab === 'signup' || tab === 'login') {
-      switchTab(tab);
+    if (params.get('tab') === 'signup') {
+      const notice = $('signup-notice');
+      if (notice) notice.classList.remove('hidden');
     }
     const check = await AuthApp.verifySession('pemda');
     if (check.valid && check.user) {

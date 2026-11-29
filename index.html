@@ -36,34 +36,34 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
 
   <!-- TOP NAVBAR (2 ELEMENTS: LOGIN & SIGN UP -> MASING-MASING PORTAL SUBJEK) -->
-  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-xs">
+  <nav class="sticky top-0 z-40 bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 border-b border-emerald-700/70 shadow-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="flex items-center space-x-2.5">
-        <img src="favicon.svg" alt="Logo SB Sekitarnya Bekasi" class="w-10 h-10 object-contain drop-shadow-[0_1px_3px_rgba(15,23,42,0.22)]">
+        <img src="favicon.svg" alt="Logo SB Sekitarnya Bekasi" class="w-10 h-10 object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
         <div>
-          <span class="font-extrabold text-slate-900 text-base tracking-tight">Sekitarnya Bekasi</span>
-          <span class="hidden sm:inline-block ml-2 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Kota Bekasi</span>
+          <span class="font-extrabold text-white text-base tracking-tight">Sekitarnya Bekasi</span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] font-semibold bg-emerald-700/75 text-emerald-100 border border-emerald-500/60 px-2 py-0.5 rounded-full">Kota Bekasi</span>
         </div>
       </a>
 
       <!-- Navigasi Fasilitas (Desktop) -->
-      <div class="hidden md:flex items-center space-x-5 text-xs font-semibold text-slate-600">
-        <a href="#peta-bekasi" class="hover:text-emerald-700 transition-colors">Peta Wilayah</a>
-        <a href="#transportasi-publik" class="hover:text-emerald-700 transition-colors">Transportasi</a>
-        <a href="#tempat-ikonik" class="hover:text-emerald-700 transition-colors">Tempat Ikonik</a>
-        <a href="#portal-peran" class="hover:text-emerald-700 transition-colors">Portal Peran</a>
+      <div class="hidden md:flex items-center space-x-5 text-xs font-semibold text-emerald-100">
+        <a href="#peta-bekasi" class="hover:text-white transition-colors">Peta Wilayah</a>
+        <a href="#transportasi-publik" class="hover:text-white transition-colors">Transportasi</a>
+        <a href="#tempat-ikonik" class="hover:text-white transition-colors">Tempat Ikonik</a>
+        <a href="#portal-peran" class="hover:text-white transition-colors">Portal Peran</a>
       </div>
 
       <!-- Dua Elemen Navbar: Login & Sign Up -->
       <div class="flex items-center space-x-2.5">
         <button id="nav-btn-login" type="button" onclick="openPortalModal('login')"
-          class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all">
-          <i class="fa-solid fa-right-to-bracket text-emerald-600"></i>
+          class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-500/60 transition-all">
+          <i class="fa-solid fa-right-to-bracket text-emerald-300"></i>
           <span>Login</span>
         </button>
         <button id="nav-btn-signup" type="button" onclick="openPortalModal('signup')"
-          class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm shadow-emerald-600/20 transition-all">
-          <i class="fa-solid fa-user-plus"></i>
+          class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold text-emerald-950 bg-white hover:bg-emerald-50 shadow-sm transition-all">
+          <i class="fa-solid fa-user-plus text-emerald-700"></i>
           <span>Sign Up</span>
         </button>
       </div>
@@ -406,9 +406,9 @@
 
   </main>
 
-  <!-- FOOTER DENGAN BACKGROUND KOTA BEKASI -->
-  <footer class="mt-16 relative overflow-hidden border-t border-emerald-900/20"
-    style="background-image: linear-gradient(135deg, rgba(6, 78, 59, 0.86), rgba(15, 23, 42, 0.88)), url('https://upload.wikimedia.org/wikipedia/commons/4/43/Summarecon_Icon.jpg'); background-size: cover; background-position: center;">
+  <!-- FOOTER DENGAN BACKGROUND KOTA BEKASI & MEDIA SOSIAL RESMI -->
+  <footer class="mt-16 relative overflow-hidden border-t border-emerald-900/30"
+    style="background-image: linear-gradient(135deg, rgba(6, 78, 59, 0.88), rgba(15, 23, 42, 0.88)), url('https://upload.wikimedia.org/wikipedia/commons/4/43/Summarecon_Icon.jpg'); background-size: cover; background-position: center;">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-center">
       <p class="text-lg sm:text-xl font-extrabold tracking-tight text-white drop-shadow-sm">
         Bekasi Keren - Makin Cinta Sama Bekasi
@@ -416,6 +416,25 @@
       <p class="text-xs text-emerald-100/85 mt-1.5">
         Sekitarnya Bekasi &middot; Portal Kolaboratif Fasilitas Publik &amp; Informasi Wilayah Kota Bekasi
       </p>
+
+      <!-- Kanal & Media Sosial Resmi Kota Bekasi (Lambang Media Sosial) -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <a href="https://www.youtube.com/@pemerintahkotabekasi" target="_blank" rel="noopener noreferrer"
+          aria-label="YouTube Resmi Pemerintah Kota Bekasi" title="YouTube Resmi Pemerintah Kota Bekasi"
+          class="w-10 h-10 rounded-full bg-white/15 hover:bg-red-600 text-white border border-white/25 flex items-center justify-center text-lg transition-all shadow-sm hover:scale-110">
+          <i class="fa-brands fa-youtube"></i>
+        </a>
+        <a href="https://www.instagram.com/humaskotabekasi" target="_blank" rel="noopener noreferrer"
+          aria-label="Instagram Resmi Humas Kota Bekasi" title="Instagram Resmi Humas Kota Bekasi (@humaskotabekasi)"
+          class="w-10 h-10 rounded-full bg-white/15 hover:bg-pink-600 text-white border border-white/25 flex items-center justify-center text-lg transition-all shadow-sm hover:scale-110">
+          <i class="fa-brands fa-instagram"></i>
+        </a>
+        <a href="https://www.bekasikota.go.id" target="_blank" rel="noopener noreferrer"
+          aria-label="Website Resmi Pemerintah Kota Bekasi" title="Website Resmi Pemerintah Kota Bekasi (bekasikota.go.id)"
+          class="w-10 h-10 rounded-full bg-white/15 hover:bg-emerald-600 text-white border border-white/25 flex items-center justify-center text-base transition-all shadow-sm hover:scale-110">
+          <i class="fa-solid fa-globe"></i>
+        </a>
+      </div>
     </div>
   </footer>
 
@@ -802,7 +821,7 @@
         role: 'pemda',
         title: 'Portal Pemda (OPD)',
         loginDesc: 'Masuk sebagai petugas dinas (username OPD) untuk menindaklanjuti laporan warga.',
-        signupDesc: 'Daftarkan unit OPD / Dinas Pemerintah Kota Bekasi (memerlukan verifikasi admin).',
+        signupDesc: 'Akses petugas OPD dikelola resmi oleh Administrator Kota Bekasi.',
         loginHref: 'pemda.html?tab=login',
         signupHref: 'pemda.html?tab=signup',
         icon: 'fa-building-columns',
