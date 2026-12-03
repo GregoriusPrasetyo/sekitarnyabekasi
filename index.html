@@ -487,6 +487,23 @@
   <script>
     const esc = (v) => (window.SecurityApp ? SecurityApp.escapeHtml(v) : String(v || ''));
 
+    function safeHttpsUrl(rawUrl) {
+      try {
+        const parsed = new URL(String(rawUrl || '').trim());
+        return parsed.protocol === 'https:' ? parsed.toString() : '#';
+      } catch (e) {
+        return '#';
+      }
+    }
+
+    function safePortalHref(rawHref) {
+      const val = String(rawHref || '').trim();
+      if (/^(masyarakat|pemda|admin)\.html(?:\?tab=(?:login|signup))?$/i.test(val)) {
+        return val;
+      }
+      return '#';
+    }
+
     // Placeholder SVG data URI aman jika gambar eksternal gagal dimuat offline
     function fallbackPlaceImg(label, bgHex) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="${bgHex}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="26" font-weight="bold">${esc(label)}</text></svg>`;
@@ -684,7 +701,7 @@
 
     function renderTransportasi() {
       const grid = document.getElementById('transport-grid');
-      grid.innerHTML = TRANSPORTASI_PUBLIK.map((t) => `
+      grid.innerHTML = TRANSPORTASI_PUBLIK.map((t, idx) => `
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition-all p-6 flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-3 mb-3">
@@ -710,13 +727,17 @@
               class="inline-flex items-center justify-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition-all">
               <i class="fa-solid fa-route"></i><span>Lihat Jalur di Peta</span>
             </button>
-            <a href="${esc(t.gmapsRoute)}" target="_blank" rel="noopener noreferrer"
+            <a data-route-idx="${idx}" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"
               class="inline-flex items-center justify-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition-all">
               <i class="fa-solid fa-map-location-dot"></i><span>Rute Google Maps</span>
             </a>
           </div>
         </div>
       `).join('');
+      grid.querySelectorAll('a[data-route-idx]').forEach((a) => {
+        const t = TRANSPORTASI_PUBLIK[Number(a.getAttribute('data-route-idx'))];
+        if (t) a.href = safeHttpsUrl(t.gmapsRoute);
+      });
     }
 
     function filterIconicGroup(group) {
@@ -737,8 +758,7 @@
         ? TEMPAT_IKONIK
         : TEMPAT_IKONIK.filter((item) => item.grup === groupFilter);
 
-      grid.innerHTML = items.map((item) => {
-        const fb = fallbackPlaceImg(item.nama, item.color || '#0f766e');
+      grid.innerHTML = items.map((item, idx) => {
         const badgeClass = item.grup === 'pasar'
           ? 'bg-amber-50/95 text-amber-800 border-amber-200'
           : 'bg-blue-50/95 text-blue-800 border-blue-200';
@@ -746,9 +766,8 @@
         <article class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between group">
           <div>
             <div class="relative h-44 overflow-hidden bg-slate-200">
-              <img src="${esc(item.foto)}" alt="${esc(item.nama)}"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                onerror="this.onerror=null;this.src='${fb}'">
+              <img data-img-idx="${idx}" alt="${esc(item.nama)}"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
               <span class="absolute top-3 left-3 text-[10px] font-bold px-2.5 py-1 rounded-full border backdrop-blur-xs ${badgeClass}">
                 ${esc(item.kategori)}
               </span>
@@ -763,7 +782,7 @@
             </div>
           </div>
           <div class="px-5 pb-5">
-            <a href="${esc(item.gmapsUrl)}" target="_blank" rel="noopener noreferrer"
+            <a data-gmaps-idx="${idx}" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"
               class="w-full inline-flex items-center justify-center space-x-2 bg-slate-900 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors">
               <i class="fa-solid fa-map-pin text-red-400"></i>
               <span>Buka Lokasi di Google Maps</span>
@@ -772,6 +791,20 @@
           </div>
         </article>`;
       }).join('');
+      grid.querySelectorAll('img[data-img-idx]').forEach((img) => {
+        const item = items[Number(img.getAttribute('data-img-idx'))];
+        if (!item) return;
+        const fb = fallbackPlaceImg(item.nama, item.color || '#0f766e');
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = fb;
+        };
+        img.src = safeHttpsUrl(item.foto);
+      });
+      grid.querySelectorAll('a[data-gmaps-idx]').forEach((a) => {
+        const item = items[Number(a.getAttribute('data-gmaps-idx'))];
+        if (item) a.href = safeHttpsUrl(item.gmapsUrl);
+      });
     }
 
     function launchQuickRoute(e) {
@@ -857,12 +890,11 @@
         ? 'Pilih peran Anda untuk membuka halaman pendaftaran (Sign Up) yang sesuai:'
         : 'Pilih peran Anda untuk membuka halaman masuk (Login) yang sesuai:';
 
-      list.innerHTML = PORTAL_SUBJECTS.map((s) => {
-        const href = isSignup ? s.signupHref : s.loginHref;
+      list.innerHTML = PORTAL_SUBJECTS.map((s, idx) => {
         const desc = isSignup ? s.signupDesc : s.loginDesc;
         const actionLabel = isSignup ? 'Buka Sign Up' : 'Buka Login';
         return `
-        <a href="${esc(href)}"
+        <a data-portal-idx="${idx}" href="index.html"
           class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-slate-200 ${s.cardHover} transition-all group">
           <div class="flex items-center space-x-3.5">
             <div class="w-11 h-11 rounded-xl ${s.iconBox} flex items-center justify-center text-lg flex-shrink-0 transition-colors">
@@ -878,6 +910,12 @@
           </span>
         </a>`;
       }).join('');
+      list.querySelectorAll('a[data-portal-idx]').forEach((a) => {
+        const subj = PORTAL_SUBJECTS[Number(a.getAttribute('data-portal-idx'))];
+        if (subj) {
+          a.href = safePortalHref(isSignup ? subj.signupHref : subj.loginHref);
+        }
+      });
 
       document.getElementById('modal-auth-portal').classList.remove('hidden');
     }
@@ -1280,7 +1318,7 @@
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2 pt-1.5">
-            <a href="https://www.google.com/maps/search/?api=1&query=${gmapsQuery}" target="_blank" rel="noopener noreferrer"
+            <a id="kec-gmaps-link" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"
               class="inline-flex items-center justify-center space-x-1 bg-slate-900 hover:bg-emerald-700 text-white font-bold py-2 px-2.5 rounded-xl text-[11px] transition-colors">
               <i class="fa-solid fa-map-pin text-red-400"></i><span>Google Maps</span>
             </a>
@@ -1289,6 +1327,10 @@
               <i class="fa-solid fa-bullhorn"></i><span>Lapor Masalah</span>
             </a>
           </div>`;
+        const kecGmapsEl = document.getElementById('kec-gmaps-link');
+        if (kecGmapsEl) {
+          kecGmapsEl.href = safeHttpsUrl('https://www.google.com/maps/search/?api=1&query=' + gmapsQuery);
+        }
       }
 
       const searchEl = document.getElementById('kecamatan-search');
@@ -1505,16 +1547,26 @@
             iconAnchor: [12, 11]
           });
           const marker = L.marker([s.lat, s.lng], { icon }).addTo(transitStopsGroup);
-          const gmapsStop = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
-          marker.bindPopup(
-            `<div style="font-size:12px;min-width:185px">
-              <div style="font-size:10px;font-weight:800;color:${s.color};text-transform:uppercase">${esc(s.jenis)}</div>
-              <div style="font-weight:700;color:#0f172a;margin:2px 0">${esc(s.nama)}</div>
-              <div style="font-size:11px;color:#334155;margin-bottom:3px"><strong>Kode Jalur:</strong> ${esc(s.ruteKode)}</div>
-              <div style="font-size:11px;color:#64748b;margin-bottom:6px">${esc(s.alamat)}</div>
-              <a href="${esc(gmapsStop)}" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:700;font-size:11px;text-decoration:underline">Buka di Google Maps</a>
-            </div>`
-          );
+          const gmapsStop = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.lat + ',' + s.lng);
+          const popupEl = document.createElement('div');
+          popupEl.style.fontSize = '12px';
+          popupEl.style.minWidth = '185px';
+          popupEl.innerHTML = `
+            <div style="font-size:10px;font-weight:800;color:${s.color};text-transform:uppercase">${esc(s.jenis)}</div>
+            <div style="font-weight:700;color:#0f172a;margin:2px 0">${esc(s.nama)}</div>
+            <div style="font-size:11px;color:#334155;margin-bottom:3px"><strong>Kode Jalur:</strong> ${esc(s.ruteKode)}</div>
+            <div style="font-size:11px;color:#64748b;margin-bottom:6px">${esc(s.alamat)}</div>`;
+          const stopLink = document.createElement('a');
+          stopLink.href = safeHttpsUrl(gmapsStop);
+          stopLink.target = '_blank';
+          stopLink.rel = 'noopener noreferrer';
+          stopLink.style.color = '#059669';
+          stopLink.style.fontWeight = '700';
+          stopLink.style.fontSize = '11px';
+          stopLink.style.textDecoration = 'underline';
+          stopLink.textContent = 'Buka di Google Maps';
+          popupEl.appendChild(stopLink);
+          marker.bindPopup(popupEl);
           transitMarkerById.set(s.id, marker);
         });
 
